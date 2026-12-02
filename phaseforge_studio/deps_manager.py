@@ -280,7 +280,7 @@ def _clone_repo(git_url: str, dest: Path) -> dict[str, Any]:
     try:
         result = subprocess.run(
             ["git", "clone", "--depth=1", git_url, str(dest)],
-            capture_output=True, text=True, timeout=300,
+            check=False, capture_output=True, text=True, timeout=300,
         )
         ok = result.returncode == 0
         return {
@@ -299,7 +299,7 @@ def _clone_repo(git_url: str, dest: Path) -> dict[str, Any]:
 
 def _run_pip(cmd: list[str]) -> dict[str, Any]:
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+        result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=1800)
         ok = result.returncode == 0
         return {
             "ok": ok,
