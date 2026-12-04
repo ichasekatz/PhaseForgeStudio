@@ -165,12 +165,12 @@ def check_py_status(cfg: dict[str, Any] | None = None) -> list[dict[str, Any]]:
         }
         src_key = meta.get("source_key")
         if src_key:
-            fw = _frameworks_path(key)
             explicit = (cfg.get(src_key) or "").strip()
-            # UI always shows frameworks path (or explicit config override) —
-            # never a legacy adjacent path the user didn't choose
-            entry["source_path"] = explicit if explicit else str(fw)
-            entry["source_found"] = bool(_guess_src(key, cfg))
+            found = _guess_src(key, cfg)
+            # Show the actually-found path so the UI spec field is accurate;
+            # explicit config override takes precedence, then auto-detected path.
+            entry["source_path"] = explicit or found or ""
+            entry["source_found"] = bool(found)
             entry["installable"] = True
         out.append(entry)
     return out
@@ -345,9 +345,13 @@ def install_package(
         if op.exists() and op.is_dir():
             root = op if (op / "pyproject.toml").exists() or (op / "setup.py").exists() else op.parent
             cmd = [*_uv_or_pip(), *no_deps_flag, "-e", str(root)]
-        else:
+            return _run_pip(cmd)
+        # Path-like string that doesn't exist — ignore and fall through to
+        # normal clone/install flow rather than passing a broken path to pip.
+        _looks_like_path = override_spec.startswith(("/", "~", "./", "../"))
+        if not _looks_like_path:
             cmd = [*_uv_or_pip(), *no_deps_flag, override_spec]
-        return _run_pip(cmd)
+            return _run_pip(cmd)
 
     pip_spec = meta.get("pip_spec")
     src_key = meta.get("source_key")
