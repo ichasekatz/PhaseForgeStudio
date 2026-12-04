@@ -2311,15 +2311,15 @@ document.addEventListener("click", () => {
 
 async function switchWorkspace(workspace) {
   if (cfg.active_workspace === workspace) return;
+  cfg.active_workspace = workspace;
+  _applyWorkspaceTabs(workspace);
+  _applyWorkspaceView(workspace);
   try {
     await fetch("/api/switch_workspace", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({workspace}),
     });
-    cfg.active_workspace = workspace;
-    _applyWorkspaceTabs(workspace);
-    _applyWorkspaceView(workspace);
   } catch {}
 }
 

@@ -50,7 +50,7 @@ include = ["server.py", "index.html", "config.json.example"]
 
 [tool.ruff]
 line-length = 140
-exclude = ["**/* 2.py", "**/* 2/**"]
+exclude = ["**/* 2.py", "**/* 2/**", "frameworks/**"]
 
 [tool.ruff.lint]
 select = [

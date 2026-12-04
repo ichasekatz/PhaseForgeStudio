@@ -250,6 +250,11 @@ def _uv_or_pip() -> list[str]:
     """Return pip install prefix targeting the running interpreter's environment."""
     uv = shutil.which("uv")
     if uv:
+        # In a virtual/pixi env uv auto-detects it; passing --python to a
+        # Homebrew-managed system interpreter fails with "externally managed".
+        in_venv = sys.prefix != sys.base_prefix
+        if in_venv:
+            return [uv, "pip", "install"]
         return [uv, "pip", "install", "--python", sys.executable]
     return [sys.executable, "-m", "pip", "install"]
 
