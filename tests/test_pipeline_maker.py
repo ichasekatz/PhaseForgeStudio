@@ -150,7 +150,7 @@ class TestStartPipeline:
             )
             time.sleep(0.5)
 
-        assert "TiAl" in results
+        assert ["TiAl"] in results
 
     def test_unknown_step_type_errors(self) -> None:
         start_pipeline([{"step_type": "nonexistent_step", "config": {}}])

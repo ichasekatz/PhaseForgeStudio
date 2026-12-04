@@ -131,8 +131,6 @@ def _run_analysis(cfg: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]
     """
     import sys
 
-    import numpy as np  # noqa: PLC0415
-
     mf_src = Path(__file__).parent.parent / "MaterialsFramework" / "src"
     blade_src = Path(__file__).parent.parent.parent / "BLADE" / "src"
     for p in (str(mf_src), str(blade_src)):
@@ -154,6 +152,7 @@ def _run_analysis(cfg: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]
         return {"error": f"File not found: {rel_path}"}
 
     try:
+        import numpy as np  # noqa: PLC0415
         from ase.io import read as ase_read
 
         atoms = ase_read(str(struct_path))

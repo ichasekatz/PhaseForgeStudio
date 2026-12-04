@@ -250,7 +250,10 @@ def get_phase_diagram(
             return _mcp_call("get_phase_diagram", **kwargs)
         except Exception:
             pass
-    data = _fetch_json(f"{_ORCHID_BASE}/diagrams/{system}.json")
+    try:
+        data = _fetch_json(f"{_ORCHID_BASE}/diagrams/{system}.json")
+    except RuntimeError as exc:
+        return {"error": str(exc), "system": system}
     if data is None:
         return {"error": "No phase diagram available via HTTP — install orchid-mcp from the Setup tab", "system": system}
     return data if isinstance(data, dict) else {"system": system, "data": data}

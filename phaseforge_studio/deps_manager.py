@@ -166,7 +166,7 @@ def check_py_status(cfg: dict[str, Any] | None = None) -> list[dict[str, Any]]:
         src_key = meta.get("source_key")
         if src_key:
             fw = _frameworks_path(key)
-            explicit = cfg.get(src_key, "").strip()
+            explicit = (cfg.get(src_key) or "").strip()
             # UI always shows frameworks path (or explicit config override) —
             # never a legacy adjacent path the user didn't choose
             entry["source_path"] = explicit if explicit else str(fw)
