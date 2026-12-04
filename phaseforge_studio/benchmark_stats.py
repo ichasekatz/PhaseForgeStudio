@@ -12,7 +12,6 @@ from __future__ import annotations
 import math
 from typing import Any
 
-
 # ---------------------------------------------------------------------------
 # Bootstrap confidence interval
 # ---------------------------------------------------------------------------
@@ -60,10 +59,7 @@ def bootstrap_ci(
     if n >= 5:
         try:
             corr = float(np.corrcoef(arr[:-1], arr[1:])[0, 1])
-            if math.isfinite(corr) and abs(corr) < 1.0:
-                n_eff = max(1, int(n / (1 + 2 * abs(corr))))
-            else:
-                n_eff = n
+            n_eff = max(1, int(n / (1 + 2 * abs(corr)))) if math.isfinite(corr) and abs(corr) < 1.0 else n
         except Exception:
             n_eff = n
     else:
@@ -219,7 +215,7 @@ def per_temperature_analysis(
             n = min(len(pred_row), len(ref_row))
             if n == 0:
                 continue
-            correct = sum(p == r for p, r in zip(pred_row[:n], ref_row[:n]))
+            correct = sum(p == r for p, r in zip(pred_row[:n], ref_row[:n], strict=False))
             per_temp.append({
                 "temperature": float(t_val),
                 "accuracy": float(correct / n),

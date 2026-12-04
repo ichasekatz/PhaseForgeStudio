@@ -16,7 +16,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 templates: dict[str, dict[str, Any]] = {
     "binary_phase_diagram": {
         "name": "Binary Phase Diagram Benchmark",

@@ -11,7 +11,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-
 # ---------------------------------------------------------------------------
 # Phase name normalisation
 # ---------------------------------------------------------------------------
@@ -105,7 +104,7 @@ def compute_phase_grid(
         row: list[str] = []
         for x_val in comps_x:
             try:
-                pt = result.sel(T=t_val, X_ZR=x_val, method="nearest") if el_b == "ZR" else result.isel(
+                result.sel(T=t_val, X_ZR=x_val, method="nearest") if el_b == "ZR" else result.isel(  # noqa: B018
                     T=list(np.asarray(result.coords["T"].values)).index(
                         min(result.coords["T"].values, key=lambda t: abs(t - t_val))
                     ),

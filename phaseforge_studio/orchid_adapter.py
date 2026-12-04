@@ -55,7 +55,7 @@ def start_orchid_server(
     timeout: int = 30,
 ) -> bool:
     """Start the ORCHID MCP server if not already running. Returns True when ready."""
-    global _orchid_proc
+    global _orchid_proc  # noqa: PLW0603
     if is_server_running(port):
         return True
     if _orchid_proc and _orchid_proc.poll() is None:
@@ -77,7 +77,7 @@ def start_orchid_server(
 
 
 def stop_orchid_server() -> None:
-    global _orchid_proc
+    global _orchid_proc  # noqa: PLW0603
     if _orchid_proc and _orchid_proc.poll() is None:
         _orchid_proc.terminate()
     _orchid_proc = None

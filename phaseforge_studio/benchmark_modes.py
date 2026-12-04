@@ -21,12 +21,10 @@ from pathlib import Path
 from typing import Any
 
 from phaseforge_studio.benchmark_cache import (
-    is_cache_valid,
     load_from_cache,
     make_cache_key,
     save_to_cache,
 )
-
 
 # ---------------------------------------------------------------------------
 # Mode constants
@@ -163,7 +161,7 @@ def run_energy_benchmark(
 
         for struct_path in struct_files:
             struct_key = struct_path.name
-            ref_entry = struct_refs.get(struct_key, {})
+            struct_refs.get(struct_key, {})  # noqa: B018 (retained for future use)
 
             # Cache key: mlip + structure content hash
             from phaseforge_studio.benchmark_cache import hash_file
@@ -391,7 +389,7 @@ def _gibbs_energy_grid(
     try:
         import numpy as np
         from pycalphad import Database, calculate
-        from pycalphad import variables as v
+        from pycalphad import variables as v  # noqa: F401
     except ImportError:
         return {"available": False, "error": "pycalphad not installed"}
     try:

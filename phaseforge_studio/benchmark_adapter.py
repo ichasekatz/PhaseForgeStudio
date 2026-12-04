@@ -33,10 +33,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from phaseforge_studio.benchmark_cache import make_cache_key, save_to_cache, load_from_cache, is_cache_valid
 from phaseforge_studio.benchmark_metrics import compute_metrics
 from phaseforge_studio.plotting import _phase_diagram_from_tdb
-
 
 # ---------------------------------------------------------------------------
 # Data structures

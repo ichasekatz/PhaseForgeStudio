@@ -42,7 +42,7 @@ _paipai_override: str | None = None
 
 def set_paipai_override(path: str | None) -> None:
     """Set a runtime path override from config (called at server startup)."""
-    global _paipai_override
+    global _paipai_override  # noqa: PLW0603
     _paipai_override = path or None
 
 

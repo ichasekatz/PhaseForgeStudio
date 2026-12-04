@@ -115,10 +115,7 @@ def weighted_composite(
             if not math.isfinite(norm_val):
                 continue
             # Flip lower-is-better so that higher score = better
-            if key in _lower_is_better:
-                score_component = 1.0 - norm_val
-            else:
-                score_component = norm_val
+            score_component = 1.0 - norm_val if key in _lower_is_better else norm_val
             weighted_sum += w * score_component
             total_weight += w
         scores[mlip] = round(weighted_sum / total_weight, 6) if total_weight > 0 else 0.0

@@ -121,13 +121,14 @@ STEP_TYPES: dict[str, dict[str, Any]] = {
 def resolve_config(config: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     """Replace $step_N.key references with actual values from context."""
     out: dict[str, Any] = {}
-    for k, v in config.items():
-        if isinstance(v, str) and v.startswith("$"):
-            parts = v[1:].split(".", 1)
+    for k, raw in config.items():
+        val = raw
+        if isinstance(raw, str) and raw.startswith("$"):
+            parts = raw[1:].split(".", 1)
             if len(parts) == 2:
                 step_id, output_key = parts
-                v = context.get(step_id, {}).get(output_key, v)
-        out[k] = v
+                val = context.get(step_id, {}).get(output_key, raw)
+        out[k] = val
     return out
 
 
@@ -386,7 +387,7 @@ def _execute_pipeline(run: PipelineRun) -> None:
 
 def start_pipeline(steps: list[dict[str, Any]]) -> str:
     """Start a new pipeline run. steps: [{step_type, config, label?}]. Returns run_id."""
-    global _active_run
+    global _active_run  # noqa: PLW0603
     with _run_lock:
         run_id = str(uuid.uuid4())[:8]
         step_states: list[StepState] = []

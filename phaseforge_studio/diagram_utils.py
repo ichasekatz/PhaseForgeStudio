@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from pathlib import Path
 from typing import Any
 
 _PHASE_COLORS = [
@@ -22,10 +23,10 @@ def _pycalphad_available() -> bool:
 def compute_binary_diagram(
     tdb_content: str,
     elements: list[str],
-    T_min: float = 300.0,
-    T_max: float = 2000.0,
-    n_T: int = 60,
-    n_X: int = 50,
+    T_min: float = 300.0,  # noqa: N803
+    T_max: float = 2000.0,  # noqa: N803
+    n_T: int = 60,  # noqa: N803
+    n_X: int = 50,  # noqa: N803
 ) -> dict[str, Any]:
     """Compute binary phase diagram from TDB string using pycalphad.
 
@@ -61,7 +62,7 @@ def compute_binary_diagram(
     ] or list(db.phases.keys())
 
     x_vals = list(np.linspace(0.01, 0.99, n_X))
-    T_vals = list(np.linspace(T_min, T_max, n_T))
+    T_vals = list(np.linspace(T_min, T_max, n_T))  # noqa: N806
 
     try:
         result = equilibrium(
@@ -84,7 +85,7 @@ def compute_binary_diagram(
         while phase_arr.ndim > 3:
             phase_arr = phase_arr[0]
         # phase_arr shape: (T, X, n_phases)
-        for ti, T in enumerate(T_vals):
+        for ti, T in enumerate(T_vals):  # noqa: N806
             for xi, x in enumerate(x_vals):
                 stable = {
                     p for p in phase_arr[ti, xi]
@@ -122,7 +123,7 @@ def compute_diagram_from_file(
 ) -> dict[str, Any]:
     """Read TDB from disk path and compute diagram."""
     try:
-        content = open(tdb_path).read()
+        content = Path(tdb_path).read_text()
     except OSError as exc:
         return {"error": f"Cannot read {tdb_path}: {exc}"}
     return compute_binary_diagram(content, elements, **kwargs)

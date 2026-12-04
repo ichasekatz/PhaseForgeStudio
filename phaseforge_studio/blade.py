@@ -517,10 +517,7 @@ def serve_blade_index(blade_index_path: Path, toml_path: str = "") -> bytes:
 
     # Inject PFS design system CSS and config bridge before </head>
     head_inject = _PFS_CSS_INJECT + "\n" + _PFS_CONFIG_BRIDGE
-    if "</head>" in text:
-        text = text.replace("</head>", head_inject + "\n</head>", 1)
-    else:
-        text = head_inject + "\n" + text
+    text = text.replace("</head>", head_inject + "\n</head>", 1) if "</head>" in text else head_inject + "\n" + text
 
     if toml_path:
         import html as _html
