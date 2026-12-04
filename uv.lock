@@ -1,15 +1,15 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
     "python_full_version >= '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
     "python_full_version == '3.13.*' and sys_platform == 'win32'",
-    "python_full_version < '3.13' and sys_platform == 'win32'",
     "python_full_version == '3.13.*' and sys_platform == 'emscripten'",
-    "python_full_version < '3.13' and sys_platform == 'emscripten'",
     "python_full_version == '3.13.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.13' and sys_platform == 'win32'",
+    "python_full_version < '3.13' and sys_platform == 'emscripten'",
     "python_full_version < '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
@@ -1195,7 +1195,7 @@ wheels = [
 
 [[package]]
 name = "pycalphad"
-version = "0.11.2"
+version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "matplotlib" },
@@ -1212,24 +1212,32 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "xarray" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f4/f5/36260dda3c47f799a0cd3b4613116ec82068b042b5ed0b8f167035037231/pycalphad-0.11.2.tar.gz", hash = "sha256:588ad2c0c207aa35d263c16283559eff566a8fcdf33ecdc77a9ec9176cde1378", size = 5516466, upload-time = "2026-06-05T17:41:04.848Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/94/7c/672b9a96a93a9baac48c2467e184d735811cedf4af32845fa5d789a860d1/pycalphad-0.12.0.tar.gz", hash = "sha256:0e57c8bdb83e837113f748953e6a7a01c4113d385623e92d23fa1e8186c026b1", size = 5740980, upload-time = "2026-11-10T03:39:57.498Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/24/bd/cb7caa19628ef4aee0ede01d354cdf08313eb69d889e891bc76f9afbd238/pycalphad-0.11.2-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:c90b708bdea3ca96ca9728ffbba09bdc30e958ac0ec98acbd71ee1f150bd551e", size = 2285264, upload-time = "2026-06-05T17:40:39.61Z" },
-    { url = "https://files.pythonhosted.org/packages/c2/a7/2a0e05bd1554acad62dac7e98469d3797e16394cff921f6f6fdf5c196f93/pycalphad-0.11.2-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:e557a8ed459c4ddbbbc18261e35f38b6edd0a978a7d74e1e43c317dca4bc9c29", size = 2255174, upload-time = "2026-06-05T17:40:41.089Z" },
-    { url = "https://files.pythonhosted.org/packages/2e/fd/dd5a69f9e0055b7f2fed84069ef63aa742fb4a0c0df6496d667ee8fee639/pycalphad-0.11.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:6ebf84ea8c1be8fdd8c2cdfc20205703cd09f7e92633a50247ad12c92eebdcb8", size = 6067848, upload-time = "2026-06-05T17:40:42.558Z" },
-    { url = "https://files.pythonhosted.org/packages/1e/46/0bea0edb115aab07c663365b601c8098bd058e524d012f2b3f3fee01cce5/pycalphad-0.11.2-cp312-cp312-win_amd64.whl", hash = "sha256:53f6547738d02abb7349606548cce11747e22fc8a1308a1b866fb627e713ac58", size = 2174790, upload-time = "2026-06-05T17:40:44.123Z" },
-    { url = "https://files.pythonhosted.org/packages/fb/52/d1aef695d762cada61b6fb0ac3497f2f562ed61f9a03c838799d9fe1264b/pycalphad-0.11.2-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:9d227f2572cae926e4fa9576c6fce1a311faa38ef3d4407747d127232d91fbc0", size = 2281132, upload-time = "2026-06-05T17:40:45.545Z" },
-    { url = "https://files.pythonhosted.org/packages/61/eb/f6463980f93060beff36a7dc1e72fba17ac4c9955ff9b405bebd3c5409d0/pycalphad-0.11.2-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:69bbfbcf45207475957cac56cd0dc6b11710a89b1911778a188d68444532fdf3", size = 2251191, upload-time = "2026-06-05T17:40:47.015Z" },
-    { url = "https://files.pythonhosted.org/packages/bb/e5/620f841440a50e1d098b24abaaef3c6d684958c8d0a23ced32360e51400e/pycalphad-0.11.2-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:53115bf00da0b42dc2e33135ab61bd4e9b9c1540b7f340146cca8c593a83cde1", size = 6061759, upload-time = "2026-06-05T17:40:48.588Z" },
-    { url = "https://files.pythonhosted.org/packages/af/85/c78ee5f68647ac594f21a31aede25f81cedce9a0c503cddca7644c39acd2/pycalphad-0.11.2-cp313-cp313-win_amd64.whl", hash = "sha256:ffdee14780f33ca2de471c5f34065c8d912b0bdb126c027240bf1849f81e4c3c", size = 2173975, upload-time = "2026-06-05T17:40:50.082Z" },
-    { url = "https://files.pythonhosted.org/packages/0e/cc/11b292e26dc76f3f852e8649c9c5440f7b830697fbce5fc83c1cfa9f7cbd/pycalphad-0.11.2-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:5fe42b3d630555d46a873025e91371308e2298ba97c90e5b856222be0fbb6c29", size = 2304006, upload-time = "2026-06-05T17:40:52.182Z" },
-    { url = "https://files.pythonhosted.org/packages/d2/e1/efde475dcfedc3c2ec00e74d1370f60523f6bbb513fab71accb3563f073d/pycalphad-0.11.2-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:341d67fb4806665b8473ba69327bf1b1e3a80024077d79013d1761449c99a162", size = 2278138, upload-time = "2026-06-05T17:40:53.936Z" },
-    { url = "https://files.pythonhosted.org/packages/74/c5/7b0e8aec24b652d890e8c256a66ee2756854d97e1fb8c3bf55b0c4a33e37/pycalphad-0.11.2-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:7f224a4927f47023618cfa014f7c8ebdd6eaecca8157a25f9dc75153de64b889", size = 6049236, upload-time = "2026-06-05T17:40:55.579Z" },
-    { url = "https://files.pythonhosted.org/packages/6b/c6/880ba4935ec8c1b462771eda5814e4131da3e327d1dfdb57ac3b803796e8/pycalphad-0.11.2-cp314-cp314-win_amd64.whl", hash = "sha256:99ce29b68bb4611ce71493e573c508e89f4e97dbd28cedf25531eaaa556bc356", size = 2205036, upload-time = "2026-06-05T17:40:57.077Z" },
-    { url = "https://files.pythonhosted.org/packages/91/fa/967bd82810d2d252c4663b32a4f923fe22c1091c3b33c4459271818828fd/pycalphad-0.11.2-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:1b9574c315b2eb2444e685ced59e639af267efd33e49f02b33de7c8a13db395f", size = 2331753, upload-time = "2026-06-05T17:40:58.616Z" },
-    { url = "https://files.pythonhosted.org/packages/c5/6b/b13c201f834c5778bfbd89648ac4684e8127d0ef1409f1a4ec5a7f26adaa/pycalphad-0.11.2-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:db82f8dfb805b2bb193fa8a0305d2d63d102399416811e63d0c34a72a609c8c7", size = 2313092, upload-time = "2026-06-05T17:41:00.207Z" },
-    { url = "https://files.pythonhosted.org/packages/9e/85/ba76341ff30ecfa85d36e55e567a476e7ae71d501a7f1bf0b8d60eb519d3/pycalphad-0.11.2-cp314-cp314t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:325b5aad6a215935562aa4102fc8da387310c1f2d1df8c3873c8dc2bf5822a89", size = 6068693, upload-time = "2026-06-05T17:41:01.651Z" },
-    { url = "https://files.pythonhosted.org/packages/54/32/46eafb0e1455f65e05300977a6b92b4b985d2b03f5ddfecea36755949c3a/pycalphad-0.11.2-cp314-cp314t-win_amd64.whl", hash = "sha256:26fc8009176e6204b3ca585fd2fcf9d59e4ddad1fdd5fcbcd31e2165efa2f204", size = 2245970, upload-time = "2026-06-05T17:41:03.461Z" },
+    { url = "https://files.pythonhosted.org/packages/22/9b/bb5c753f3b7be4d6d4355a734fe5614fa840308e869276e79f06ccfe11d0/pycalphad-0.12.0-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:0b8ea383052de499cdc13276584e041aaf57ac3411991bc714d5264003436e40", size = 2521232, upload-time = "2026-11-10T03:39:08.875Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/47/99daea915b22aa35e56cd829388a77fcce884615d1e4a4145845143b7127/pycalphad-0.12.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:1642c4be6168a99f153b48359b94861fdad25d1f45af5e35da9e49ed3ec4546b", size = 2504014, upload-time = "2026-11-10T03:39:11.33Z" },
+    { url = "https://files.pythonhosted.org/packages/38/e4/4e122f9c560bb81884d36d9a3425b455dface64f2d257da4982821b7f33c/pycalphad-0.12.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9d3ae1a448b80118acd49f1ba0182769bf20d169c5a45dcac20765662893a0ee", size = 6623976, upload-time = "2026-11-10T03:39:13.433Z" },
+    { url = "https://files.pythonhosted.org/packages/57/a0/5e9a2ad29de2fae8c8b17ccb6d2d16007d2cbbfcddc4d28cb77652f6be26/pycalphad-0.12.0-cp312-cp312-win_amd64.whl", hash = "sha256:108e8548cf6eebbd3b1c2c31f5239d1dc4340c9830cedcbedb4088a08d5af135", size = 2591074, upload-time = "2026-11-10T03:39:15.186Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/99/dc534234e4e8beb04e146c8e73311a753bf7e56f824f631cc93ef366b0f6/pycalphad-0.12.0-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:683f1112dd652497c8dfee4a5ff7b36efaae820785c2c7027242daf37108f47c", size = 2523974, upload-time = "2026-11-10T03:39:17.007Z" },
+    { url = "https://files.pythonhosted.org/packages/59/17/95934afb8b6bfdba17edfb7a3af52625833a0eed82898d5e695bfcd463e0/pycalphad-0.12.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:7421a8abb48eefac06075681d7dce1b19ad8e5fcc9c6a551f2d001fd81006830", size = 2503180, upload-time = "2026-11-10T03:39:18.796Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/8b/a2a8ac9177ccb19ec619ca7565558fd983394ce9e7a269924903bf518116/pycalphad-0.12.0-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5360d9d3a159b978460372dee7bfcc5b2b3fba8093d4e67bc40417d49ea54db2", size = 6617601, upload-time = "2026-11-10T03:39:20.663Z" },
+    { url = "https://files.pythonhosted.org/packages/56/4d/8678ac4b070e2985d30c214ca6d1d9e9de3718f17e36455ff53e826490fd/pycalphad-0.12.0-cp313-cp313-win_amd64.whl", hash = "sha256:4f2d1d755c76eed1c9d9170021b89671250e7d958d9bf486d7d3abdf5a6a5cbb", size = 2589573, upload-time = "2026-11-10T03:39:22.722Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/88/6745b354ffbe33d3baef8e0ae400122c7964b27b3e5bbb115856165c7776/pycalphad-0.12.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:ccfa4f53e571a13f469a034fde639547cdaa1df6e66625fcfabb17d608b2e4ed", size = 2521498, upload-time = "2026-11-10T03:39:25.251Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/1c/b6a2f238fd23815d9b76fa1c4bff264964e80e94bca0e286811a93d295fb/pycalphad-0.12.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:6c071c5090c94ba5263530e853ead790eadc9af48194293953359c6afc2d5a6d", size = 2507579, upload-time = "2026-11-10T03:39:27.122Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/ea/7b18c1ac6618ba6eda2c37692dfed97729f3d03ac64cba9b0d5f5155df4a/pycalphad-0.12.0-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d2e6c2dfa898cacd198309dbaa8e107b8364389d7999cb2b19c08ab7912ee397", size = 6579392, upload-time = "2026-11-10T03:39:29.632Z" },
+    { url = "https://files.pythonhosted.org/packages/55/45/31ad574114266032f4f874458868aa218186e70c3f91743d1bba732ead2a/pycalphad-0.12.0-cp314-cp314-win_amd64.whl", hash = "sha256:a56be188b1434d58382bfdc17625760054ab98983ec641655d975212c85482c1", size = 2603350, upload-time = "2026-11-10T03:39:31.757Z" },
+    { url = "https://files.pythonhosted.org/packages/69/88/764d3b0a5f716a42eaaa77895a1900d4c2534d71e31b34ca6f90df684d33/pycalphad-0.12.0-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:78cd3e8111f374a309ffe766f909cff7af0ba414d842c87fee4cb4c976e1e7a0", size = 2551027, upload-time = "2026-11-10T03:39:33.562Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/6f/6c1ed20ffd0909ef75bc91dd0665ce69f1fa85b3385f043609136730e902/pycalphad-0.12.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:e9e25943b019e14c088335079e996dc58a9bf0197105ca7c535deb140f80c01b", size = 2539359, upload-time = "2026-11-10T03:39:35.461Z" },
+    { url = "https://files.pythonhosted.org/packages/fb/92/83d14ca02355e3bd12aa4e979525ff2518ca10a874c35659d8b18bde0e70/pycalphad-0.12.0-cp314-cp314t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:bdf92d7fb5eedb123053710ebd1b86fb0962ece4bf9eec1bfce125a1577edc51", size = 6616797, upload-time = "2026-11-10T03:39:37.891Z" },
+    { url = "https://files.pythonhosted.org/packages/34/63/9352aa911fcf10f0f2c6dbf12f0e9fa7571ca59da4e667c1705955c45b9f/pycalphad-0.12.0-cp314-cp314t-win_amd64.whl", hash = "sha256:2f9ffa3d679a4d3f7bd705eb77e6149ce57ae08a6e94ab6b73ba3405b534972d", size = 2642096, upload-time = "2026-11-10T03:39:39.893Z" },
+    { url = "https://files.pythonhosted.org/packages/90/cf/374258d9806b65fbc29ea7c3a963e0a47a002d4a44cd1ce06f55dd86c2ba/pycalphad-0.12.0-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:aec1c55f34371d73fbfe6c00edf72074544dd34d1a82cd83a23088c2f72db43d", size = 2521591, upload-time = "2026-11-10T03:39:41.752Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/0a/109346fddb907ceab9b772c10812820b394c8db7797498e9a33fe337bcf8/pycalphad-0.12.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:445bbd575286363d6ae53e6bb96b79cb27c83c669b2e355b17c01d1e82156956", size = 2506665, upload-time = "2026-11-10T03:39:43.688Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/05/f8b5e29d276ff7aef5b310b2ad670d779be72bb76ed429479bc38628d222/pycalphad-0.12.0-cp315-cp315-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5075607a234a0f190db30146a4cb6d46adfebd56d102c9237de7f101572355e7", size = 6593218, upload-time = "2026-11-10T03:39:45.732Z" },
+    { url = "https://files.pythonhosted.org/packages/97/02/6f2484d21b5d9b3a0c8e589f83b084eb0e2055ce4660771f2c18969cc2ae/pycalphad-0.12.0-cp315-cp315-win_amd64.whl", hash = "sha256:e52cdbe04157971c191bd3e7b7dac6875e189ddb899e7103c7ed1b4ea6330a1d", size = 2603146, upload-time = "2026-11-10T03:39:47.822Z" },
+    { url = "https://files.pythonhosted.org/packages/05/ae/dac159c1cfccd7a8d312566d18af6e232147e9686d4e012b1c863e39018b/pycalphad-0.12.0-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:0de69bb7c04382db09037d2437df9ee772da36aaa972d213898299ffd041d733", size = 2547515, upload-time = "2026-11-10T03:39:49.563Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/b3/74b9b73489a278cd072abbd751bd4dcab769b977b4e1103b21da17057c79/pycalphad-0.12.0-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:debd6b92c4c9125113a6868d5fe94d360a4b9b2e523b6f2c4080830c9918feea", size = 2536261, upload-time = "2026-11-10T03:39:51.481Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/53/ac26b23fe627113ec49413673fc84eb3f014d6d232f8314d5fca138f3d26/pycalphad-0.12.0-cp315-cp315t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:267b26a4bd3d1e5f85974cb4816b8e772be24e80021dc4b6e797314eb9d47ae3", size = 6635323, upload-time = "2026-11-10T03:39:53.346Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/10/bdab00e54ddf7392897b94bb4d37fa96aa75bc544a8759614ad3fe61b232/pycalphad-0.12.0-cp315-cp315t-win_amd64.whl", hash = "sha256:bc4f026238c25fa447a87e2db2bd2ac70e95010702a12f48b11159da05d0ecb0", size = 2638605, upload-time = "2026-11-10T03:39:55.229Z" },
 ]
 
 [[package]]
