@@ -124,27 +124,6 @@ def _guess_src(key: str, cfg: dict[str, Any] | None = None) -> str | None:
             return str(candidate)
         return str(fw)
 
-    # 3. Legacy locations (existing installs alongside GUI)
-    legacy: dict[str, list[Path]] = {
-        "blade": [
-            _GUI_DIR / "BLADE",
-            _GUI_DIR.parent / "BLADE",
-        ],
-        "materialsframework": [
-            _GUI_DIR / "MaterialsFramework" / "src",
-            _GUI_DIR / "MaterialsFramework",
-            _GUI_DIR.parent / "MaterialsFramework" / "src",
-        ],
-        "phaseforgeplus": [
-            _GUI_DIR / "PhaseForgePlus" / "src",
-            _GUI_DIR / "PhaseForgePlus",
-            _GUI_DIR.parent / "PhaseForgePlus" / "src",
-        ],
-    }
-    for path in legacy.get(key, []):
-        if path.exists():
-            return str(path)
-
     return None
 
 
