@@ -148,7 +148,7 @@ def check_py_status(cfg: dict[str, Any] | None = None) -> list[dict[str, Any]]:
             # UI spec field shows explicit override > git URL > pip spec.
             # Never pre-fill with auto-detected local path — user shouldn't
             # need to know where the clone landed.
-            default_spec = meta.get("git_url") or meta.get("pip_spec") or ""
+            default_spec = meta.get("pip_spec") or meta.get("git_url") or ""
             entry["source_path"] = explicit or default_spec
             entry["source_found"] = bool(found)
             entry["installable"] = True
