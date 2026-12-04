@@ -42,11 +42,11 @@ _PY_PACKAGES: dict[str, dict[str, Any]] = {
     },
     "materialsframework": {
         "import_name": "materialsframework",
-        "pip_spec": "materialsframework",
-        "label": "MaterialsFramework",
+        "pip_spec": "git+https://github.com/ichasekatz/MaterialsFramework",
+        "label": "MaterialsFramework (ichasekatz fork)",
         "optional": True,
         "source_key": "materialsframework_src",
-        "git_url": "https://github.com/dogusariturk/MaterialsFramework",
+        "git_url": "https://github.com/ichasekatz/MaterialsFramework",
         "frameworks_name": "MaterialsFramework",
         "src_subdir": "src",  # installable root is repo/src/
     },
