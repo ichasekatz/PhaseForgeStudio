@@ -18,6 +18,11 @@ Browser-based dashboard for [MaterialsFramework](https://github.com/dogusariturk
 - **Job History** — readable job names (`AlNiFe BCC_A2 #1`), clickable history panel, `updated HH:MM:SS` badge
 - **Phase Diagram Preview** — renders PNG outputs from TDB fitting inline
 - **BLADE Workspace** — switch to the full BLADE dashboard (SQS, TDB, Plots, Config tabs) in-browser via the workspace tab strip; runs as an embedded iframe served from the same process
+- **Auto Workdirs** — when no output path is set, all frameworks (MF, PFP, Benchmark, PAIPAI) auto-generate timestamped job dirs under `GUI/Files/<workspace>/job_<timestamp>/`; the generated path is written back to the UI field
+- **Dependency Manager** — per-framework status panel with auto-install / clone buttons for BLADE, MaterialsFramework, PhaseForge+; ATAT binary directory tracked via `atat_bin_dir` config key
+- **ORCHID Integration** — experimental thermodynamic data lookup via HTTP fallback or local `orchid-mcp` server; binary phase diagram overlay, literature comparison
+- **Benchmark Suite** — multi-MLIP benchmark runner with energy MAE, force MAE, phase-classification F1, Pareto-front ranking, bootstrap confidence intervals, and per-composition / per-temperature breakdowns
+- **Pipeline Maker** — step-based pipeline builder (ORCHID search → PAIPAI relax → MF analysis → TDB fit → …) with live step state and cancel support
 
 ## Quick start
 
@@ -67,6 +72,7 @@ ssh -L 8080:localhost:8080 <hpc-host>
 | `blade_path1` | — | BLADE staging directory when BLADE workspace is active; defaults to `path1` when unset |
 | `blade_toml` | `"examples/full_framework.toml"` | Relative TOML config path pre-filled in the BLADE Config tab |
 | `active_workspace` | `"phaseforge"` | Last active workspace (`"phaseforge"` or `"blade"`); persisted across reloads |
+| `atat_bin_dir` | — | Directory containing ATAT binaries (`mcsqs`, `sqs2tdb`, `corrdump`); overrides `$PATH` lookup |
 
 ## API routes
 
@@ -91,6 +97,18 @@ ssh -L 8080:localhost:8080 <hpc-host>
 | `/api/browse` | GET | File browser entries |
 | `/api/convert_xyz` | GET | POSCAR → extxyz conversion |
 | `/api/phase_diagram` | GET | Generate phase diagram PNGs from a TDB |
+| `/api/auto_path` | GET | Return an auto-generated timestamped workdir for a workspace |
+| `/api/pf_run` | POST | Start MaterialsFramework relaxation / SQS run; returns `workdir` |
+| `/api/pf_relax` | POST | MaterialsFramework single-structure relaxation |
+| `/api/pfp_run` | POST | PhaseForge+ TDB fit; returns `output_path` |
+| `/api/benchmark/create` | POST | Create benchmark run |
+| `/api/benchmark/status` | GET | Benchmark run status and per-MLIP metrics |
+| `/api/deps/py_status` | GET | Python dependency status (BLADE, MF, PFP) |
+| `/api/deps/binary_status` | GET | Binary tool status (ATAT, orchid-mcp) |
+| `/api/orchid/search` | POST | ORCHID system search |
+| `/api/orchid/diagram` | GET | Fetch phase diagram data from ORCHID |
+| `/api/pipeline/start` | POST | Start a step-based pipeline |
+| `/api/pipeline/status` | GET | Pipeline run state and step log |
 | `/files/<rel>` | GET | Serve file from path1 |
 | `/api/switch_workspace` | POST | Persist `active_workspace` to config |
 | `/blade/` | GET | BLADE dashboard HTML (all `/api/` calls rewritten to `/blade/api/`) |
@@ -114,7 +132,9 @@ ssh -L 8080:localhost:8080 <hpc-host>
 - [`MaterialsFramework`](https://github.com/dogusariturk/MaterialsFramework) — MLIP calculator + analyzer library
 - [`PhaseForge`](https://github.com/dogusariturk/PhaseForge) — CALPHAD TDB fitting layer
 - [`BLADE`](https://github.com/ichasekatz/BLADE) — SQS generation + MLIP relaxation pipeline that PhaseForge Studio fronts
-- `mcsqs` / `sqs2tdb` on `$PATH` (from [ATAT](https://www.brown.edu/Departments/Engineering/Labs/avdw/atat/))
+- `mcsqs` / `sqs2tdb` / `corrdump` from [ATAT](https://www.brown.edu/Departments/Engineering/Labs/avdw/atat/) — set `atat_bin_dir` in `config.json` to point at the binary directory (or put them on `$PATH`)
+
+The dependency manager (Setup tab) detects which frameworks are installed and can install or clone missing packages without leaving the browser.
 
 ## Citation
 
