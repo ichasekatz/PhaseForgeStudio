@@ -67,7 +67,7 @@ class TestWeightedComposite:
     def _two_mlip_input(self) -> dict:
         return {
             "grace": {"energy_mae": 0.05, "f1": 0.9},
-            "mace":  {"energy_mae": 0.20, "f1": 0.7},
+            "mace": {"energy_mae": 0.20, "f1": 0.7},
         }
 
     def test_scores_in_01(self) -> None:
@@ -151,7 +151,7 @@ class TestRankMlips:
     def _standard_input(self) -> dict:
         return {
             "grace": {"energy_mae": 0.05, "f1": 0.90, "runtime_s": 120.0},
-            "mace":  {"energy_mae": 0.12, "f1": 0.80, "runtime_s": 90.0},
+            "mace": {"energy_mae": 0.12, "f1": 0.80, "runtime_s": 90.0},
             "chgnet": {"energy_mae": 0.20, "f1": 0.70, "runtime_s": 60.0},
         }
 

@@ -93,6 +93,7 @@ _PY_PACKAGES: dict[str, dict[str, Any]] = {
 
 def _importable(name: str) -> bool:
     import importlib.util
+
     return importlib.util.find_spec(name) is not None
 
 
@@ -248,14 +249,16 @@ def check_binary_status(cfg: dict[str, Any] | None = None) -> list[dict[str, Any
     out = []
     for key, meta in _BINARY_TOOLS.items():
         found = _find_binary(meta, cfg)
-        out.append({
-            "key": key,
-            "label": meta["label"],
-            "available": found is not None,
-            "path": found,
-            "config_key": meta["config_key"],
-            "build_hint": meta.get("build_hint"),
-        })
+        out.append(
+            {
+                "key": key,
+                "label": meta["label"],
+                "available": found is not None,
+                "path": found,
+                "config_key": meta["config_key"],
+                "build_hint": meta.get("build_hint"),
+            }
+        )
     return out
 
 
@@ -280,7 +283,10 @@ def _clone_repo(git_url: str, dest: Path) -> dict[str, Any]:
     try:
         result = subprocess.run(
             ["git", "clone", "--depth=1", git_url, str(dest)],
-            check=False, capture_output=True, text=True, timeout=300,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=300,
         )
         ok = result.returncode == 0
         return {
@@ -367,11 +373,7 @@ def install_package(
                 return {"ok": False, "error": f"no source and no git_url/pip_spec for {key}"}
 
         src_path = Path(src)
-        install_root = (
-            src_path
-            if (src_path / "pyproject.toml").exists() or (src_path / "setup.py").exists()
-            else src_path.parent
-        )
+        install_root = src_path if (src_path / "pyproject.toml").exists() or (src_path / "setup.py").exists() else src_path.parent
         cmd = [*_uv_or_pip(), *no_deps_flag, "-e", str(install_root)]
         result = _run_pip(cmd)
         result["cloned_to"] = str(_frameworks_path(key)) if not _guess_src(key, cfg) else None

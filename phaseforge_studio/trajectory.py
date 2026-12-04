@@ -164,10 +164,7 @@ def get_system_step_energies(path1: Path, label: str) -> list[dict[str, Any]]:
 
     # Scan all phase dirs within the same system (parent_dir.parent)
     system_dir = parent_dir.parent
-    phase_dirs = sorted(
-        p for p in system_dir.iterdir()
-        if p.is_dir()
-    )
+    phase_dirs = sorted(p for p in system_dir.iterdir() if p.is_dir())
 
     results: list[dict[str, Any]] = []
     for phase_dir in phase_dirs:

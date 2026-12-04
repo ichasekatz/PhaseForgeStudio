@@ -15,8 +15,8 @@ from phaseforge_studio.paipai import (
     paipai_install_hint,
     scan_paipai_outputs,
     stop_paipai,
-    write_struc_in,
     struc_in_from_poscar,
+    write_struc_in,
 )
 
 
@@ -30,8 +30,10 @@ class TestCheckPaipaiInstalled:
             assert check_paipai_installed() is True
 
     def test_false_when_not_on_path(self) -> None:
-        with patch("phaseforge_studio.paipai.shutil.which", return_value=None), \
-             patch("phaseforge_studio.paipai.Path.exists", return_value=False):
+        with (
+            patch("phaseforge_studio.paipai.shutil.which", return_value=None),
+            patch("phaseforge_studio.paipai.Path.exists", return_value=False),
+        ):
             assert check_paipai_installed() is False
 
 
@@ -61,8 +63,7 @@ class TestWriteStrucIn:
             host_counts=[2, 2],
             interstitial_elements=[],
             interstitial_counts=[],
-            coords=[(0.0, 0.0, 0.0, "Al"), (0.5, 0.5, 0.0, "Al"),
-                    (0.5, 0.0, 0.5, "Ni"), (0.0, 0.5, 0.5, "Ni")],
+            coords=[(0.0, 0.0, 0.0, "Al"), (0.5, 0.5, 0.0, "Al"), (0.5, 0.0, 0.5, "Ni"), (0.0, 0.5, 0.5, "Ni")],
         )
         assert out.exists()
         assert out.name == "struc.in"
@@ -188,6 +189,7 @@ class TestStopPaipai:
 
     def test_terminates_running_proc(self) -> None:
         from unittest.mock import MagicMock
+
         state = PaipaiState()
         mock_proc = MagicMock()
         state.proc = mock_proc

@@ -54,11 +54,7 @@ def normalise_metrics(per_mlip: dict[str, dict[str, Any]]) -> dict[str, dict[str
     # Min / max per key
     minmax: dict[str, tuple[float, float]] = {}
     for key in all_keys:
-        vals = [
-            float(m[key])
-            for m in per_mlip.values()
-            if isinstance(m.get(key), (int, float)) and math.isfinite(m[key])
-        ]
+        vals = [float(m[key]) for m in per_mlip.values() if isinstance(m.get(key), (int, float)) and math.isfinite(m[key])]
         if len(vals) >= 2:
             minmax[key] = (min(vals), max(vals))
 
@@ -159,14 +155,8 @@ def pareto_front(
             if other == candidate:
                 continue
             # Does `other` dominate `candidate`?
-            at_least_as_good = all(
-                _get(other, k, lib) <= _get(candidate, k, lib)
-                for k, lib in objectives
-            )
-            strictly_better = any(
-                _get(other, k, lib) < _get(candidate, k, lib)
-                for k, lib in objectives
-            )
+            at_least_as_good = all(_get(other, k, lib) <= _get(candidate, k, lib) for k, lib in objectives)
+            strictly_better = any(_get(other, k, lib) < _get(candidate, k, lib) for k, lib in objectives)
             if at_least_as_good and strictly_better:
                 dominated = True
                 break
@@ -222,12 +212,14 @@ def rank_mlips(
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
     result: list[dict[str, Any]] = []
     for rank_i, (mlip, score) in enumerate(ranked, start=1):
-        result.append({
-            "mlip": mlip,
-            "rank": rank_i,
-            "composite_score": score,
-            "pareto": mlip in pareto_set,
-            "metrics": per_mlip.get(mlip, {}),
-        })
+        result.append(
+            {
+                "mlip": mlip,
+                "rank": rank_i,
+                "composite_score": score,
+                "pareto": mlip in pareto_set,
+                "metrics": per_mlip.get(mlip, {}),
+            }
+        )
 
     return result

@@ -117,7 +117,7 @@ templates: dict[str, dict[str, Any]] = {
         },
         "notes": [
             "Provide a DFT reference JSON with structure energies and compositions.",
-            "Reference JSON format: {\"structures\": {\"POSCAR_001\": {\"energy_per_atom\": -3.5, \"composition\": {\"Al\": 4, \"Ni\": 4}}}, \"elemental_references\": {\"Al\": -3.74, \"Ni\": -5.46}}",
+            'Reference JSON format: {"structures": {"POSCAR_001": {"energy_per_atom": -3.5, "composition": {"Al": 4, "Ni": 4}}}, "elemental_references": {"Al": -3.74, "Ni": -5.46}}',
             "Mode A (fixed-structure) is used here to isolate energy prediction accuracy.",
             "Forces and stresses are computed when the MLIP supports them.",
         ],
@@ -143,10 +143,7 @@ def list_templates() -> list[dict[str, Any]]:
     Returns:
         List of dicts with ``key``, ``name``, ``description``.
     """
-    return [
-        {"key": k, "name": v["name"], "description": v["description"]}
-        for k, v in templates.items()
-    ]
+    return [{"key": k, "name": v["name"], "description": v["description"]} for k, v in templates.items()]
 
 
 def apply_template(name: str, overrides: dict[str, Any] | None = None) -> dict[str, Any]:

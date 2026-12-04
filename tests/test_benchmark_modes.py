@@ -8,20 +8,18 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock, patch
 
 import pytest
 
 np = pytest.importorskip("numpy", reason="numpy required for benchmark_modes tests")
 
-from phaseforge_studio.benchmark_modes import (
+from phaseforge_studio.benchmark_modes import (  # noqa: E402
     _convex_hull,
     _formation_energy,
     _load_reference_energies,
     _spinodal_boundaries,
     summarise_mode_result,
 )
-
 
 # ---------------------------------------------------------------------------
 # _formation_energy
@@ -201,8 +199,7 @@ class TestSummariseModeResult:
             "mode": "energy",
             "available": True,
             "mlips": {
-                "grace": {"energy_mae": 0.03, "energy_rmse": 0.04,
-                          "formation_energy_mae": 0.02, "n_evaluated": 5, "n_failed": 0},
+                "grace": {"energy_mae": 0.03, "energy_rmse": 0.04, "formation_energy_mae": 0.02, "n_evaluated": 5, "n_failed": 0},
             },
         }
         summary = summarise_mode_result(result)

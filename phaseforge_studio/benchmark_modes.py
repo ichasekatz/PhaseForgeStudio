@@ -96,10 +96,7 @@ def _formation_energy(
     n_total = sum(composition.values())
     if n_total == 0:
         return None
-    weighted_ref = sum(
-        (n / n_total) * elemental_refs.get(el, float("nan"))
-        for el, n in composition.items()
-    )
+    weighted_ref = sum((n / n_total) * elemental_refs.get(el, float("nan")) for el, n in composition.items())
     if math.isnan(weighted_ref):
         return None
     return total_energy_per_atom - weighted_ref
@@ -143,13 +140,18 @@ def run_energy_benchmark(
 
     # Discover structure files
     struct_files = sorted(
-        p for p in structures_dir.rglob("*")
-        if p.is_file() and p.suffix.upper() in ("", ".POSCAR", ".CIF", ".XYZ")
-        and p.name.upper().startswith("POSCAR") or p.suffix.lower() in (".cif", ".xyz")
+        p
+        for p in structures_dir.rglob("*")
+        if p.is_file()
+        and p.suffix.upper() in ("", ".POSCAR", ".CIF", ".XYZ")
+        and p.name.upper().startswith("POSCAR")
+        or p.suffix.lower() in (".cif", ".xyz")
     )
     if not struct_files:
         # Try looking for any files at all
-        struct_files = [p for p in structures_dir.rglob("*") if p.is_file() and not p.suffix or p.suffix.lower() in (".vasp", ".poscar", ".cif", ".xyz")]
+        struct_files = [
+            p for p in structures_dir.rglob("*") if p.is_file() and not p.suffix or p.suffix.lower() in (".vasp", ".poscar", ".cif", ".xyz")
+        ]
     if not struct_files:
         return {"available": False, "error": f"No structure files found in {structures_dir}"}
 
@@ -165,6 +167,7 @@ def run_energy_benchmark(
 
             # Cache key: mlip + structure content hash
             from phaseforge_studio.benchmark_cache import hash_file
+
             s_hash = hash_file(struct_path)
             ckey = make_cache_key(mlip, structure_hash=s_hash, calculator_settings={"device": device})
 
@@ -238,22 +241,21 @@ def run_energy_benchmark(
             ref_stress = ref.get("stress")
             if pred_stress and ref_stress and len(pred_stress) == len(ref_stress):
                 try:
-                    flat_serrs = [
-                        abs(float(p) - float(r))
-                        for p, r in zip(pred_stress, ref_stress, strict=True)
-                    ]
+                    flat_serrs = [abs(float(p) - float(r)) for p, r in zip(pred_stress, ref_stress, strict=True)]
                     stress_errs.extend(flat_serrs)
                 except (TypeError, ValueError):
                     pass
 
             # Per-composition record
             if x_b is not None:
-                per_composition.append({
-                    "x": x_b,
-                    "energy_error": abs(pred_epa - ref_epa) if pred_epa is not None and ref_epa is not None else None,
-                    "formation_energy_error": abs(pred_eform - ref_eform) if pred_eform is not None and ref_eform is not None else None,
-                    "struct_key": struct_key,
-                })
+                per_composition.append(
+                    {
+                        "x": x_b,
+                        "energy_error": abs(pred_epa - ref_epa) if pred_epa is not None and ref_epa is not None else None,
+                        "formation_energy_error": abs(pred_eform - ref_eform) if pred_eform is not None and ref_eform is not None else None,
+                        "struct_key": struct_key,
+                    }
+                )
 
         # Energy above convex hull (reference hull → interpolate at each pred x)
         energy_above_hull_errs: list[float] = []
@@ -327,6 +329,7 @@ def _calculate_single(struct_path: Path, mlip: str, *, device: str = "cpu") -> d
     """
     try:
         import ase.io as aio
+
         atoms = aio.read(str(struct_path))
     except ImportError:
         return {"error": "ASE not installed; cannot read structures"}
@@ -335,6 +338,7 @@ def _calculate_single(struct_path: Path, mlip: str, *, device: str = "cpu") -> d
 
     try:
         from materialsframework.calculators.registry import get_calculator
+
         calc = get_calculator(mlip, device=device)
         atoms.calc = calc
         energy = float(atoms.get_potential_energy())
@@ -460,10 +464,7 @@ def _convex_hull(
     hull_x: list[float] = [float(xs_s[0])]
     hull_g: list[float] = [float(gs_s[0])]
     for xi, gi in zip(xs_s[1:], gs_s[1:], strict=True):
-        while (
-            len(hull_x) >= 2
-            and _cross(hull_x[-2], hull_g[-2], hull_x[-1], hull_g[-1], xi, gi) <= 0
-        ):
+        while len(hull_x) >= 2 and _cross(hull_x[-2], hull_g[-2], hull_x[-1], hull_g[-1], xi, gi) <= 0:
             hull_x.pop()
             hull_g.pop()
         hull_x.append(float(xi))
@@ -734,9 +735,7 @@ def run_complete_benchmark(
 
     # Energy mode
     if structures_dir and reference_path:
-        result["energy"] = run_energy_benchmark(
-            structures_dir, reference_path, mlips, cache_dir
-        )
+        result["energy"] = run_energy_benchmark(structures_dir, reference_path, mlips, cache_dir)
         result["mode_availability"]["energy"] = result["energy"].get("available", False)
     else:
         result["energy"] = {"available": False, "error": "No structures_dir or reference_path provided"}

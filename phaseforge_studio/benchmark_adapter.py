@@ -278,10 +278,14 @@ def _run_mlip_job(
 
     cmd = [
         "sqscal",
-        "-e", ",".join(config.elements),
-        "-l", ",".join(config.phases),
-        "-lv", str(config.level),
-        "-mlip", job.mlip,
+        "-e",
+        ",".join(config.elements),
+        "-l",
+        ",".join(config.phases),
+        "-lv",
+        str(config.level),
+        "-mlip",
+        job.mlip,
     ]
     if config.mode == "fixed":
         # Mode A: request static (no-relax) evaluation when upstream supports it.
@@ -347,6 +351,7 @@ def _run_mlip_job(
     dst_tdb = run.run_dir / "tdb" / f"{_safe_name(job.mlip)}.tdb"
     try:
         import shutil
+
         shutil.copy2(tdb_path, dst_tdb)
     except OSError:
         pass
@@ -359,6 +364,7 @@ def _run_mlip_job(
             dst = run.run_dir / "phase_diagrams" / f"{_safe_name(job.mlip)}_{png.name}"
             try:
                 import shutil as _sh
+
                 _sh.copy2(png, dst)
                 job.png_paths.append(str(png))
             except OSError:
@@ -433,6 +439,7 @@ def _orchestrate(run: BenchmarkRun) -> None:
     if bm_mode in ("energy", "complete") and run.config.energy_reference_path:
         try:
             from phaseforge_studio.benchmark_modes import run_energy_benchmark  # noqa: PLC0415
+
             assert run.run_dir is not None
             cache_dir = run.run_dir / ".bm_cache"
             run.energy_result = run_energy_benchmark(
@@ -454,16 +461,15 @@ def _orchestrate(run: BenchmarkRun) -> None:
     if bm_mode in ("stability", "complete"):
         try:
             from phaseforge_studio.benchmark_modes import run_stability_benchmark  # noqa: PLC0415
-            tdb_map = {
-                mlip: Path(job.tdb_path)
-                for mlip, job in run.mlip_jobs.items()
-                if job.tdb_path
-            }
-            temperatures = list(range(
-                int(run.config.t_min),
-                int(run.config.t_max) + 1,
-                max(1, int(run.config.t_step)),
-            ))
+
+            tdb_map = {mlip: Path(job.tdb_path) for mlip, job in run.mlip_jobs.items() if job.tdb_path}
+            temperatures = list(
+                range(
+                    int(run.config.t_min),
+                    int(run.config.t_max) + 1,
+                    max(1, int(run.config.t_step)),
+                )
+            )
             run.stability_result = run_stability_benchmark(
                 tdb_map=tdb_map,
                 elements=run.config.elements,
@@ -477,6 +483,7 @@ def _orchestrate(run: BenchmarkRun) -> None:
     if run.run_dir is not None:
         try:
             from phaseforge_studio.benchmark_report import write_report  # noqa: PLC0415
+
             status = get_benchmark_status(run.config.benchmark_id)
             if status is not None:
                 run.report_paths = write_report(
@@ -491,6 +498,7 @@ def _orchestrate(run: BenchmarkRun) -> None:
     # Build ranking from all available metric sources
     try:
         from phaseforge_studio.benchmark_ranking import rank_mlips  # noqa: PLC0415
+
         per_mlip_rank: dict[str, Any] = {}
         for mlip, job in run.mlip_jobs.items():
             entry: dict[str, Any] = {}

@@ -115,9 +115,7 @@ def execute_transfer(
     actions = actions_for_file(source_path, ft)
     matched = [a for a in actions if a["action_id"] == action_id]
     if not matched:
-        raise IncompatibleTransferError(
-            f"Action {action_id!r} is not valid for file type {ft!r} at {source_path}."
-        )
+        raise IncompatibleTransferError(f"Action {action_id!r} is not valid for file type {ft!r} at {source_path}.")
     act = matched[0]
     target_fw = act["framework"]
     key = (source_fw, target_fw, action_id)
@@ -126,9 +124,7 @@ def execute_transfer(
         # Try without source_fw (generic handler)
         handler = _transfer_handlers.get(("*", target_fw, action_id))
     if handler is None:
-        raise WorkflowError(
-            f"No handler registered for transfer {source_fw!r} → {target_fw!r} action={action_id!r}."
-        )
+        raise WorkflowError(f"No handler registered for transfer {source_fw!r} → {target_fw!r} action={action_id!r}.")
     return handler(source_path, target_config or {})
 
 

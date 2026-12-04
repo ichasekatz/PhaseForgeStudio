@@ -31,9 +31,20 @@ _needs_numpy = pytest.mark.skipif(not _has_numpy, reason="numpy not installed")
 class TestAnalyzerInfo:
     def test_all_expected_keys_present(self) -> None:
         expected = {
-            "eos", "elastic_constants", "cubic_elastic_constants",
-            "formation_energy", "bain", "usfe", "cte", "surface", "sbe",
-            "phonopy", "phono3py", "neb", "h_solubility", "annni",
+            "eos",
+            "elastic_constants",
+            "cubic_elastic_constants",
+            "formation_energy",
+            "bain",
+            "usfe",
+            "cte",
+            "surface",
+            "sbe",
+            "phonopy",
+            "phono3py",
+            "neb",
+            "h_solubility",
+            "annni",
         }
         assert expected.issubset(set(analyzer_info.keys()))
 
@@ -104,20 +115,20 @@ class TestRunAnalysisInputValidation:
 
     def test_unknown_analyzer_returns_error(self, tmp_path: Path) -> None:
         poscar = tmp_path / "POSCAR"
-        poscar.write_text(
-            "Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n"
-        )
+        poscar.write_text("Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n")
         cfg = {**self._cfg, "path1": str(tmp_path)}
 
         mock_atoms = MagicMock()
         mock_calc = MagicMock()
 
-        with patch("phaseforge_studio.analysis.Path") as mock_path_cls:
+        with patch("phaseforge_studio.analysis.Path"):  # noqa: F841
             # Let actual Path work for the struct existence check
             pass
 
-        with patch("ase.io.read", return_value=mock_atoms), \
-             patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc):
+        with (
+            patch("ase.io.read", return_value=mock_atoms),
+            patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc),
+        ):
             result = _run_analysis(cfg, {"rel_path": "POSCAR", "analyzer": "totally_unknown"})
         assert "error" in result
         assert "Unknown" in result["error"] or "unknown" in result["error"].lower()
@@ -127,16 +138,16 @@ class TestRunAnalysisInputValidation:
 class TestRunAnalysisNeb:
     def test_neb_no_final_path_returns_error(self, tmp_path: Path) -> None:
         poscar = tmp_path / "init.vasp"
-        poscar.write_text(
-            "Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n"
-        )
+        poscar.write_text("Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n")
         cfg = {"path1": str(tmp_path), "calculator": "grace", "device": "cpu"}
 
         mock_atoms = MagicMock()
         mock_calc = MagicMock()
 
-        with patch("ase.io.read", return_value=mock_atoms), \
-             patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc):
+        with (
+            patch("ase.io.read", return_value=mock_atoms),
+            patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc),
+        ):
             result = _run_analysis(cfg, {"rel_path": "init.vasp", "analyzer": "neb"})
 
         assert "error" in result
@@ -144,16 +155,16 @@ class TestRunAnalysisNeb:
 
     def test_neb_missing_final_file_returns_error(self, tmp_path: Path) -> None:
         poscar = tmp_path / "init.vasp"
-        poscar.write_text(
-            "Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n"
-        )
+        poscar.write_text("Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n")
         cfg = {"path1": str(tmp_path), "calculator": "grace", "device": "cpu"}
 
         mock_atoms = MagicMock()
         mock_calc = MagicMock()
 
-        with patch("ase.io.read", return_value=mock_atoms), \
-             patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc):
+        with (
+            patch("ase.io.read", return_value=mock_atoms),
+            patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc),
+        ):
             result = _run_analysis(
                 cfg,
                 {"rel_path": "init.vasp", "analyzer": "neb", "final_rel_path": "missing.vasp"},
@@ -168,9 +179,7 @@ class TestRunAnalysisNeb:
         init_f = tmp_path / "init.vasp"
         final_f = tmp_path / "final.vasp"
         for f in (init_f, final_f):
-            f.write_text(
-                "Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n"
-            )
+            f.write_text("Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n")
 
         cfg = {"path1": str(tmp_path), "calculator": "grace", "device": "cpu"}
         mock_atoms = MagicMock()
@@ -184,9 +193,11 @@ class TestRunAnalysisNeb:
         mock_neb_analyzer = MagicMock()
         mock_neb_analyzer.calculate.return_value = neb_result
 
-        with patch("ase.io.read", return_value=mock_atoms), \
-             patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc), \
-             patch("materialsframework.analysis.neb.NEBAnalyzer", return_value=mock_neb_analyzer):
+        with (
+            patch("ase.io.read", return_value=mock_atoms),
+            patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc),
+            patch("materialsframework.analysis.neb.NEBAnalyzer", return_value=mock_neb_analyzer),
+        ):
             result = _run_analysis(
                 cfg,
                 {"rel_path": "init.vasp", "analyzer": "neb", "final_rel_path": "final.vasp"},
@@ -200,12 +211,9 @@ class TestRunAnalysisNeb:
 @_needs_ase
 class TestRunAnalysisEos:
     def test_eos_returns_expected_keys(self, tmp_path: Path) -> None:
-        import numpy as np
 
         poscar = tmp_path / "POSCAR"
-        poscar.write_text(
-            "Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n"
-        )
+        poscar.write_text("Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n")
         cfg = {"path1": str(tmp_path), "calculator": "grace", "device": "cpu"}
 
         mock_atoms = MagicMock()
@@ -220,8 +228,7 @@ class TestRunAnalysisEos:
         mock_struct_list = [MagicMock(volume=v) for v in [65.0, 68.0, 70.0, 72.0, 75.0]]
         mock_analyzer.eos_transformation.apply_transformation.return_value = mock_struct_list
         mock_calc.relax.side_effect = [
-            {"final_structure": MagicMock(volume=float(v)), "energy": -3.0 + (v - 70.0) ** 2 / 1000}
-            for v in [65.0, 68.0, 70.0, 72.0, 75.0]
+            {"final_structure": MagicMock(volume=float(v)), "energy": -3.0 + (v - 70.0) ** 2 / 1000} for v in [65.0, 68.0, 70.0, 72.0, 75.0]
         ]
 
         mock_fit = MagicMock()
@@ -229,10 +236,12 @@ class TestRunAnalysisEos:
         mock_fit.v0 = 70.0
         mock_fit.e0 = -3.5
 
-        with patch("ase.io.read", return_value=mock_atoms), \
-             patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc), \
-             patch("materialsframework.analysis.eos.EOSAnalyzer", return_value=mock_analyzer), \
-             patch("pymatgen.analysis.eos.EOS") as mock_eos_cls:
+        with (
+            patch("ase.io.read", return_value=mock_atoms),
+            patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc),
+            patch("materialsframework.analysis.eos.EOSAnalyzer", return_value=mock_analyzer),
+            patch("pymatgen.analysis.eos.EOS") as mock_eos_cls,
+        ):
             mock_eos_instance = MagicMock()
             mock_eos_instance.fit.return_value = mock_fit
             mock_eos_cls.return_value = mock_eos_instance
@@ -245,9 +254,7 @@ class TestRunAnalysisEos:
 class TestRunAnalysisFormationEnergy:
     def test_formation_energy_returns_float(self, tmp_path: Path) -> None:
         poscar = tmp_path / "POSCAR"
-        poscar.write_text(
-            "Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n"
-        )
+        poscar.write_text("Al\n1.0\n4.05 0.0 0.0\n0.0 4.05 0.0\n0.0 0.0 4.05\nAl\n1\nDirect\n0.0 0.0 0.0\n")
         cfg = {"path1": str(tmp_path), "calculator": "grace", "device": "cpu"}
 
         mock_atoms = MagicMock()
@@ -255,9 +262,11 @@ class TestRunAnalysisFormationEnergy:
         mock_fe_analyzer = MagicMock()
         mock_fe_analyzer.calculate.return_value = {"formation_energy": -0.25}
 
-        with patch("ase.io.read", return_value=mock_atoms), \
-             patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc), \
-             patch("materialsframework.analysis.formation_energy.FormationEnergyAnalyzer", return_value=mock_fe_analyzer):
+        with (
+            patch("ase.io.read", return_value=mock_atoms),
+            patch("materialsframework.calculators.registry.get_calculator", return_value=mock_calc),
+            patch("materialsframework.analysis.formation_energy.FormationEnergyAnalyzer", return_value=mock_fe_analyzer),
+        ):
             result = _run_analysis(cfg, {"rel_path": "POSCAR", "analyzer": "formation_energy"})
 
         assert result.get("analyzer") == "formation_energy"

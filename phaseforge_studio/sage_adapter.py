@@ -26,6 +26,7 @@ def check_sage_installed() -> bool:
     """Return True if the ``sage_mcp`` package is importable."""
     try:
         import sage_mcp  # noqa: F401
+
         return True
     except ImportError:
         return False
@@ -35,6 +36,7 @@ def check_model_guide_installed() -> bool:
     """Return True if ``calphad_model_guide`` is importable."""
     try:
         import calphad_model_guide  # noqa: F401
+
         return True
     except ImportError:
         return False
@@ -52,18 +54,21 @@ def sage_install_hint() -> str:
 def model_library() -> dict[str, Any]:
     """Return the full CALPHAD model recipe catalog."""
     import calphad_model_guide
+
     return calphad_model_guide.library()
 
 
 def model_search(text: str = "", topic: str | None = None) -> dict[str, Any]:
     """Search model recipes by keyword and/or topic."""
     import calphad_model_guide
+
     return calphad_model_guide.search(text=text, topic=topic)
 
 
 def model_validate(spec: dict[str, Any]) -> list[str]:
     """Validate a versioned CALPHAD model spec.  Returns error list (empty = valid)."""
     import calphad_model_guide
+
     result = calphad_model_guide.validate(spec)
     if isinstance(result, list):
         return result
@@ -73,24 +78,28 @@ def model_validate(spec: dict[str, Any]) -> list[str]:
 def model_audit(spec: dict[str, Any]) -> dict[str, Any]:
     """Audit a model spec; returns codes, severities, messages."""
     import calphad_model_guide
+
     return calphad_model_guide.audit(spec)
 
 
 def model_recommend(spec: dict[str, Any]) -> dict[str, Any]:
     """Suggest compatible model recipes for a given spec."""
     import calphad_model_guide
+
     return calphad_model_guide.recommend(spec)
 
 
 def model_plan(spec: dict[str, Any], limit: int = 20) -> dict[str, Any]:
     """Generate a fitting plan for a model spec."""
     import calphad_model_guide
+
     return calphad_model_guide.plan(spec, limit=limit)
 
 
 def model_compare(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
     """Compare two model specs and return a diff summary."""
     import calphad_model_guide
+
     return calphad_model_guide.compare(left, right)
 
 
@@ -102,42 +111,49 @@ def model_compare(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]
 def list_protocols() -> dict[str, Any]:
     """List all SAGE protocols in the repository."""
     from sage_mcp import reproduce
+
     return reproduce.list_protocols()
 
 
 def get_protocol(protocol: str, fields: str = "summary") -> dict[str, Any]:
     """Return detail for one protocol by ref."""
     from sage_mcp import reproduce
+
     return reproduce.get_protocol(protocol, fields=fields)
 
 
 def get_steps(protocol: str, section: str | None = None) -> dict[str, Any]:
     """Return steps for a protocol, optionally filtered to one section."""
     from sage_mcp import reproduce
+
     return reproduce.get_steps(protocol, section=section)
 
 
 def get_step(protocol: str, step_id: str) -> dict[str, Any]:
     """Return a single step with its run-card history."""
     from sage_mcp import reproduce
+
     return reproduce.get_step(protocol, step_id)
 
 
 def validate_document(document: str | None = None) -> dict[str, Any]:
     """Validate a protocol document (path or inline JSON)."""
     from sage_mcp import reproduce
+
     return reproduce.validate(document=document)
 
 
 def verify_inputs(protocol: str, detail: bool = False) -> dict[str, Any]:
     """Check that all protocol input files are present and correct."""
     from sage_mcp import reproduce
+
     return reproduce.verify_inputs(protocol, detail=detail)
 
 
 def get_dashboard(assessment: str, section: str | None = None, max_items: int = 50) -> dict[str, Any]:
     """Return assessment dashboard data (evidence, decisions, open questions)."""
     from sage_mcp import reproduce
+
     return reproduce.get_dashboard_data(assessment, section=section, max_items=max_items)
 
 
@@ -149,6 +165,7 @@ def get_evidence_manifest(
 ) -> dict[str, Any]:
     """Return evidence manifest for an assessment."""
     from sage_mcp import reproduce
+
     return reproduce.get_evidence_manifest(assessment, kind=kind, limit=limit, offset=offset)
 
 
@@ -161,6 +178,7 @@ def plan_reproduction(
 ) -> dict[str, Any]:
     """Plan reproduction: resolve inputs, build job list, estimate cost."""
     from sage_mcp import reproduce
+
     return reproduce.plan_reproduction(protocol, run_root=run_root, python=python, pfp=pfp, nproc=nproc)
 
 
@@ -174,6 +192,7 @@ def start_step(
 ) -> dict[str, Any]:
     """Start a protocol step as a detached background job."""
     from sage_mcp import reproduce
+
     return reproduce.start_step(
         protocol,
         step_id,
@@ -187,18 +206,21 @@ def start_step(
 def step_status(protocol: str, run_root: str, step_id: str | None = None, wait_s: float = 0) -> dict[str, Any]:
     """Poll status of one or all steps in a run."""
     from sage_mcp import reproduce
+
     return reproduce.step_status(protocol, run_root, step_id=step_id, wait_s=wait_s)
 
 
 def compare_outputs(protocol: str, run_root: str, python: str | None = None) -> dict[str, Any]:
     """Compare outputs against reference checksums."""
     from sage_mcp import reproduce
+
     return reproduce.compare_outputs(protocol, run_root, python=python)
 
 
 def get_open_questions(ids: list[str] | None = None) -> dict[str, Any]:
     """Return open scientific questions in the assessment repository."""
     from sage_mcp import reproduce
+
     return reproduce.get_open_questions(ids=ids)
 
 
@@ -215,12 +237,14 @@ def compute_ids(
 ) -> dict[str, Any]:
     """Compute ORC- and C-/S- identifiers for an observation."""
     import orchid_ids
+
     return orchid_ids.compute_ids(pid=pid, locator=locator, state=state, observation_key=observation_key)
 
 
 def validate_id(orchid_id: str) -> dict[str, Any]:
     """Check whether an ORCHID identifier string is well-formed."""
     from orchid_ids import locator as _loc
+
     result = _loc.validate_id(orchid_id)
     # real orchid_ids returns {ok, kind, error}; normalise to {id, valid, errors, ...}
     if isinstance(result, dict):

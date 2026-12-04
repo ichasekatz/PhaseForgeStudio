@@ -41,11 +41,7 @@ def check_pfp_installed() -> bool:
 
 def pfp_install_hint() -> str:
     """Return a human-readable install hint when PFP is missing."""
-    return (
-        "phaseforgeplus not found.\n"
-        "Install from local source:\n"
-        "  pip install -e /path/to/PhaseForgePlus/"
-    )
+    return "phaseforgeplus not found.\nInstall from local source:\n  pip install -e /path/to/PhaseForgePlus/"
 
 
 # ---------------------------------------------------------------------------
@@ -143,12 +139,14 @@ def _make_callback(job: PfpJob, last_fval: list[float], last_gnorm: list[float])
 
         it = iteration_counter[0]
         iteration_counter[0] += 1
-        job.iterations.append({
-            "iteration": it,
-            "params": np.asarray(xk).tolist(),
-            "fval": last_fval[0] if last_fval else None,
-            "grad_norm": last_gnorm[0] if last_gnorm else None,
-        })
+        job.iterations.append(
+            {
+                "iteration": it,
+                "params": np.asarray(xk).tolist(),
+                "fval": last_fval[0] if last_fval else None,
+                "grad_norm": last_gnorm[0] if last_gnorm else None,
+            }
+        )
         return job.cancel_flag.is_set()
 
     return _cb

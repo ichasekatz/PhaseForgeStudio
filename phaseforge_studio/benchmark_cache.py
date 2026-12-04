@@ -224,19 +224,23 @@ def list_cache_entries(cache_dir: Path) -> list[dict[str, Any]]:
         try:
             raw = json.loads(path.read_text())
             created = float(raw.get("created_at", 0))
-            entries.append({
-                "key": raw.get("cache_key", path.stem),
-                "created_at": created,
-                "age_s": now - created,
-                "size_bytes": path.stat().st_size,
-            })
+            entries.append(
+                {
+                    "key": raw.get("cache_key", path.stem),
+                    "created_at": created,
+                    "age_s": now - created,
+                    "size_bytes": path.stat().st_size,
+                }
+            )
         except (OSError, json.JSONDecodeError, ValueError):
-            entries.append({
-                "key": path.stem,
-                "created_at": 0.0,
-                "age_s": now,
-                "size_bytes": 0,
-            })
+            entries.append(
+                {
+                    "key": path.stem,
+                    "created_at": 0.0,
+                    "age_s": now,
+                    "size_bytes": 0,
+                }
+            )
     return entries
 
 

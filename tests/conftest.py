@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from collections.abc import Generator
 from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -36,7 +36,7 @@ ALL_OPTIONAL: list[str] = [m for group in _OPTIONAL_MODULES.values() for m in gr
 @pytest.fixture()
 def no_optional_deps() -> Generator[None, None, None]:
     """Mask every optional package so adapters behave as if nothing is installed."""
-    null_map: dict[str, Any] = {mod: None for mod in ALL_OPTIONAL}
+    null_map: dict[str, Any] = dict.fromkeys(ALL_OPTIONAL)
     with patch.dict(sys.modules, null_map):
         yield
 
@@ -44,7 +44,7 @@ def no_optional_deps() -> Generator[None, None, None]:
 @pytest.fixture()
 def no_orchid() -> Generator[None, None, None]:
     """Mask orchid_mcp only."""
-    null_map: dict[str, Any] = {mod: None for mod in _OPTIONAL_MODULES["orchid"]}
+    null_map: dict[str, Any] = dict.fromkeys(_OPTIONAL_MODULES["orchid"])
     with patch.dict(sys.modules, null_map):
         yield
 
@@ -52,7 +52,7 @@ def no_orchid() -> Generator[None, None, None]:
 @pytest.fixture()
 def no_sage() -> Generator[None, None, None]:
     """Mask all ORCHID-SAGE modules."""
-    null_map: dict[str, Any] = {mod: None for mod in _OPTIONAL_MODULES["sage"]}
+    null_map: dict[str, Any] = dict.fromkeys(_OPTIONAL_MODULES["sage"])
     with patch.dict(sys.modules, null_map):
         yield
 
@@ -60,7 +60,7 @@ def no_sage() -> Generator[None, None, None]:
 @pytest.fixture()
 def no_materialsframework() -> Generator[None, None, None]:
     """Mask MaterialsFramework."""
-    null_map: dict[str, Any] = {mod: None for mod in _OPTIONAL_MODULES["materialsframework"]}
+    null_map: dict[str, Any] = dict.fromkeys(_OPTIONAL_MODULES["materialsframework"])
     with patch.dict(sys.modules, null_map):
         yield
 
@@ -68,6 +68,6 @@ def no_materialsframework() -> Generator[None, None, None]:
 @pytest.fixture()
 def no_phaseforgeplus() -> Generator[None, None, None]:
     """Mask PhaseForgePlus."""
-    null_map: dict[str, Any] = {mod: None for mod in _OPTIONAL_MODULES["phaseforgeplus"]}
+    null_map: dict[str, Any] = dict.fromkeys(_OPTIONAL_MODULES["phaseforgeplus"])
     with patch.dict(sys.modules, null_map):
         yield

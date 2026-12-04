@@ -105,9 +105,7 @@ def compute_phase_grid(
         for x_val in comps_x:
             try:
                 result.sel(T=t_val, X_ZR=x_val, method="nearest") if el_b == "ZR" else result.isel(  # noqa: B018
-                    T=list(np.asarray(result.coords["T"].values)).index(
-                        min(result.coords["T"].values, key=lambda t: abs(t - t_val))
-                    ),
+                    T=list(np.asarray(result.coords["T"].values)).index(min(result.coords["T"].values, key=lambda t: abs(t - t_val))),
                     X_ZR=0,
                 )
                 # Extract dominant phase: highest Phase_frac
@@ -115,9 +113,9 @@ def compute_phase_grid(
                 label = "UNKNOWN"
                 if pf is not None:
                     # Find x nearest
-                    x_coord = [k for k in result.coords if k.startswith("X_")][0] if any(
-                        k.startswith("X_") for k in result.coords
-                    ) else None
+                    x_coord = (
+                        [k for k in result.coords if k.startswith("X_")][0] if any(k.startswith("X_") for k in result.coords) else None
+                    )
                     if x_coord:
                         pt_phase = result.Phase.sel(
                             T=t_val,
@@ -127,11 +125,7 @@ def compute_phase_grid(
                             method="nearest",
                         )
                         phase_arr = np.asarray(pt_phase.values).ravel()
-                        pf_arr = np.asarray(result.NP.sel(
-                            T=t_val, method="nearest"
-                        ).sel(
-                            {x_coord: x_val}, method="nearest"
-                        ).values).ravel()
+                        pf_arr = np.asarray(result.NP.sel(T=t_val, method="nearest").sel({x_coord: x_val}, method="nearest").values).ravel()
                         if len(phase_arr) > 0:
                             best_idx = int(np.argmax(pf_arr))
                             raw = str(phase_arr[best_idx])
@@ -370,10 +364,7 @@ def confusion_matrix(
         prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
         rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
         f1 = 2 * prec * rec / (prec + rec) if (prec + rec) > 0 else 0.0
-        per_class[cls] = {"tp": tp, "fp": fp, "fn": fn,
-                          "precision": round(prec, 4),
-                          "recall": round(rec, 4),
-                          "f1": round(f1, 4)}
+        per_class[cls] = {"tp": tp, "fp": fp, "fn": fn, "precision": round(prec, 4), "recall": round(rec, 4), "f1": round(f1, 4)}
 
     return {
         "available": True,
@@ -426,16 +417,19 @@ def invariant_reactions(
 
         # Classify based on relative frequency
         from collections import Counter  # noqa: PLC0415
+
         counts = Counter(row)
         dominant = counts.most_common(1)[0][0]
         reaction_type = "eutectic" if dominant == "LIQUID" else "peritectic" if "LIQUID" in unique_phases else "eutectoid"
 
-        reactions.append({
-            "temperature": float(t_val),
-            "phases": unique_phases,
-            "type": reaction_type,
-            "n_phase_regions": n_unique,
-        })
+        reactions.append(
+            {
+                "temperature": float(t_val),
+                "phases": unique_phases,
+                "type": reaction_type,
+                "n_phase_regions": n_unique,
+            }
+        )
 
     return {
         "available": True,

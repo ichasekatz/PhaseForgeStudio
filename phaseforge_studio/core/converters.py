@@ -25,6 +25,7 @@ def _require_ase():
     """Import ase.io, raising ConversionError if not installed."""
     try:
         import ase.io  # noqa: F401
+
         return ase.io
     except ImportError as e:
         raise ConversionError("ASE is required for structure conversions (pip install ase)") from e

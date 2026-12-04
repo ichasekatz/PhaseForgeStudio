@@ -7,14 +7,21 @@ from pathlib import Path
 from typing import Any
 
 _PHASE_COLORS = [
-    "#5dade2", "#e8a030", "#58d68d", "#ec7063",
-    "#a569bd", "#f39c12", "#17a589", "#aab7b8",
+    "#5dade2",
+    "#e8a030",
+    "#58d68d",
+    "#ec7063",
+    "#a569bd",
+    "#f39c12",
+    "#17a589",
+    "#aab7b8",
 ]
 
 
 def _pycalphad_available() -> bool:
     try:
         import pycalphad  # noqa: F401
+
         return True
     except ImportError:
         return False
@@ -57,8 +64,7 @@ def compute_binary_diagram(
     comps = [el1, el2, "VA"]
     # Only keep phases that reference both elements.
     phases = [
-        p for p, pdata in db.phases.items()
-        if any(e in pdata.constituents[0] for s in pdata.constituents for e in (el1, el2))
+        p for p, pdata in db.phases.items() if any(e in pdata.constituents[0] for s in pdata.constituents for e in (el1, el2))
     ] or list(db.phases.keys())
 
     x_vals = list(np.linspace(0.01, 0.99, n_X))
@@ -66,7 +72,9 @@ def compute_binary_diagram(
 
     try:
         result = equilibrium(
-            db, comps, phases,
+            db,
+            comps,
+            phases,
             {
                 v.X(el2): x_vals,
                 v.T: T_vals,
@@ -87,10 +95,7 @@ def compute_binary_diagram(
         # phase_arr shape: (T, X, n_phases)
         for ti, T in enumerate(T_vals):  # noqa: N806
             for xi, x in enumerate(x_vals):
-                stable = {
-                    p for p in phase_arr[ti, xi]
-                    if isinstance(p, str) and p and p != ""
-                }
+                stable = {p for p in phase_arr[ti, xi] if isinstance(p, str) and p and p != ""}
                 for ph in stable:
                     phase_points.setdefault(ph, []).append([round(x, 4), round(T, 1)])
     except Exception as exc:

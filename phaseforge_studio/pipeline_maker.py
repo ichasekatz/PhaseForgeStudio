@@ -66,7 +66,7 @@ STEP_TYPES: dict[str, dict[str, Any]] = {
         },
         "outputs": ["data_paths", "system"],
         "auto_wire": {
-            "system": "system",    # from mf_sqs.system or blade_pipeline.system
+            "system": "system",  # from mf_sqs.system or blade_pipeline.system
         },
     },
     "pfp_fit": {
@@ -83,7 +83,7 @@ STEP_TYPES: dict[str, dict[str, Any]] = {
         },
         "outputs": ["output_tdb", "trace_path"],
         "auto_wire": {
-            "computed_tdb": "tdb_path",    # from mf_sqs or blade_pipeline
+            "computed_tdb": "tdb_path",  # from mf_sqs or blade_pipeline
             "exp_data_dir": "data_paths",  # from orchid_search
         },
     },
@@ -219,12 +219,13 @@ def _run_paipai_step(cfg: dict[str, Any], state: StepState, cancel: threading.Ev
     while ps.state == "running":
         if cancel.is_set():
             from phaseforge_studio.paipai import stop_paipai
+
             stop_paipai(ps)
             raise RuntimeError("Cancelled")
-        for line in ps.log[len(state.log):]:
+        for line in ps.log[len(state.log) :]:
             state.push_log(line)
         time.sleep(1)
-    for line in ps.log[len(state.log):]:
+    for line in ps.log[len(state.log) :]:
         state.push_log(line)
     if ps.state == "error":
         raise RuntimeError("PAIPAI run failed")

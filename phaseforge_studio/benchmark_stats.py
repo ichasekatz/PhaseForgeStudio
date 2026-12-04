@@ -66,10 +66,7 @@ def bootstrap_ci(
         n_eff = n
 
     # Bootstrap
-    boot_means = np.array([
-        rng.choice(arr, size=n, replace=True).mean()
-        for _ in range(n_boot)
-    ])
+    boot_means = np.array([rng.choice(arr, size=n, replace=True).mean() for _ in range(n_boot)])
     alpha = (1.0 - ci) / 2.0
     ci_lower = float(np.quantile(boot_means, alpha))
     ci_upper = float(np.quantile(boot_means, 1.0 - alpha))
@@ -114,11 +111,7 @@ def per_composition_error(
     """
     points: list[tuple[float, float]] = []  # (x_B, |energy_error|)
 
-    el_list = sorted({
-        el
-        for ref in ref_structs.values()
-        for el in ref.get("composition", {})
-    })
+    el_list = sorted({el for ref in ref_structs.values() for el in ref.get("composition", {})})
     el_b = el_list[1] if len(el_list) >= 2 else ""
 
     for key, result in struct_results.items():
@@ -149,14 +142,16 @@ def per_composition_error(
         x_mid = (x_lo + x_hi) / 2.0
         errs = [err for x, err in points if x_lo <= x < x_hi or (i == n_bins - 1 and x == 1.0)]
         ci = bootstrap_ci(errs) if errs else {"available": False}
-        bins.append({
-            "x_min": round(x_lo, 4),
-            "x_max": round(x_hi, 4),
-            "x_mid": round(x_mid, 4),
-            "energy_mae": sum(errs) / len(errs) if errs else None,
-            "n_structures": len(errs),
-            "ci": ci,
-        })
+        bins.append(
+            {
+                "x_min": round(x_lo, 4),
+                "x_max": round(x_hi, 4),
+                "x_mid": round(x_mid, 4),
+                "energy_mae": sum(errs) / len(errs) if errs else None,
+                "n_structures": len(errs),
+                "ci": ci,
+            }
+        )
 
     return {
         "available": True,
@@ -216,10 +211,12 @@ def per_temperature_analysis(
             if n == 0:
                 continue
             correct = sum(p == r for p, r in zip(pred_row[:n], ref_row[:n], strict=False))
-            per_temp.append({
-                "temperature": float(t_val),
-                "accuracy": float(correct / n),
-            })
+            per_temp.append(
+                {
+                    "temperature": float(t_val),
+                    "accuracy": float(correct / n),
+                }
+            )
         mlip_analysis[mlip] = per_temp
 
     return {
@@ -330,10 +327,7 @@ def analyse_energy_benchmark(energy_result: dict[str, Any]) -> dict[str, Any]:
             if comp and el_refs and pred_epa is not None and ref_epa is not None:
                 n_total = sum(comp.values())
                 if n_total > 0:
-                    weighted_ref = sum(
-                        (n / n_total) * el_refs.get(el, float("nan"))
-                        for el, n in comp.items()
-                    )
+                    weighted_ref = sum((n / n_total) * el_refs.get(el, float("nan")) for el, n in comp.items())
                     if math.isfinite(weighted_ref):
                         pred_eform = pred_epa - weighted_ref
                         ref_eform = ref_epa - weighted_ref

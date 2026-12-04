@@ -73,10 +73,10 @@ _ft_meta: dict[str, dict[str, str]] = {
 _poscar_re = re.compile(r"^\s*\S.*\n\s*[\d.]+\s*\n", re.MULTILINE)
 _cif_re = re.compile(r"^data_|_cell_length_a|_atom_site_label", re.MULTILINE)
 _tdb_re = re.compile(r"^\s*(ELEMENT|SPECIES|PHASE|CONSTITUENT|PARAMETER|FUNCTION)\b", re.MULTILINE)
-_extxyz_re = re.compile(r'^(\d+)\s*\n.*Properties=', re.MULTILINE)
-_xyz_re = re.compile(r'^(\d+)\s*\n\s*\S*\s*\n(\s*[A-Za-z]+\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+)', re.MULTILINE)
-_lammps_data_re = re.compile(r'\b(atoms|bonds|atom types|LAMMPS data)\b', re.MULTILINE)
-_lammps_dump_re = re.compile(r'^ITEM: TIMESTEP', re.MULTILINE)
+_extxyz_re = re.compile(r"^(\d+)\s*\n.*Properties=", re.MULTILINE)
+_xyz_re = re.compile(r"^(\d+)\s*\n\s*\S*\s*\n(\s*[A-Za-z]+\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+)", re.MULTILINE)
+_lammps_data_re = re.compile(r"\b(atoms|bonds|atom types|LAMMPS data)\b", re.MULTILINE)
+_lammps_dump_re = re.compile(r"^ITEM: TIMESTEP", re.MULTILINE)
 
 
 def _sniff_text(path: Path, max_bytes: int = 4096) -> str:
@@ -284,9 +284,7 @@ def probe(path: Path) -> dict[str, Any]:
     elif ft == FT_TRAJECTORY_XYZ:
         try:
             text = path.read_text(errors="ignore")
-            result["n_frames"] = text.count("\n") // max(
-                1, int(text.splitlines()[0].strip()) + 2
-            ) if text else 0
+            result["n_frames"] = text.count("\n") // max(1, int(text.splitlines()[0].strip()) + 2) if text else 0
         except (OSError, ValueError):
             pass
 

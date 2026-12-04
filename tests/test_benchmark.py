@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import threading
 import time
 from pathlib import Path
 from unittest import TestCase
@@ -14,10 +13,8 @@ from phaseforge_studio.benchmark_adapter import (
     _BenchmarkRegistry,
     _safe_name,
     cancel_benchmark,
-    create_and_launch_benchmark,
     delete_benchmark,
     get_benchmark_status,
-    list_benchmarks,
 )
 from phaseforge_studio.benchmark_metrics import (
     _normalise_phase,
@@ -25,7 +22,6 @@ from phaseforge_studio.benchmark_metrics import (
     classification_metrics,
     compute_phase_grid,
 )
-
 
 # ---------------------------------------------------------------------------
 # BenchmarkConfig
@@ -36,22 +32,22 @@ class TestBenchmarkConfig(TestCase):
     """Tests for BenchmarkConfig creation."""
 
     def _make_config(self, **kwargs) -> BenchmarkConfig:
-        defaults = dict(
-            benchmark_id="abc12345",
-            system="Cu-Zr",
-            elements=["Cu", "Zr"],
-            mlips=["grace"],
-            phases=["FCC_A1"],
-            level=2,
-            t_min=300.0,
-            t_max=3000.0,
-            t_step=100.0,
-            x_step=0.05,
-            mode="relaxed",
-            reference_tdb="",
-            workdir="/tmp",
-            created_at=0.0,
-        )
+        defaults = {
+            "benchmark_id": "abc12345",
+            "system": "Cu-Zr",
+            "elements": ["Cu", "Zr"],
+            "mlips": ["grace"],
+            "phases": ["FCC_A1"],
+            "level": 2,
+            "t_min": 300.0,
+            "t_max": 3000.0,
+            "t_step": 100.0,
+            "x_step": 0.05,
+            "mode": "relaxed",
+            "reference_tdb": "",
+            "workdir": "/tmp",
+            "created_at": 0.0,
+        }
         defaults.update(kwargs)
         return BenchmarkConfig(**defaults)
 
@@ -364,6 +360,7 @@ class TestGetBenchmarkStatus(TestCase):
 
     def tearDown(self):
         import phaseforge_studio.benchmark_adapter as bm_mod
+
         bm_mod._registry.remove("status_test_01")
 
     def test_missing_benchmark_returns_none(self):

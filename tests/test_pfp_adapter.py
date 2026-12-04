@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-import threading
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
-
-import pytest
 
 from phaseforge_studio.pfp_adapter import (
     PfpJob,
@@ -29,7 +26,9 @@ class TestCheckPfpInstalled:
     def test_true_when_importable(self) -> None:
         with patch.dict("sys.modules", {"phaseforgeplus": MagicMock()}):
             import importlib
+
             import phaseforge_studio.pfp_adapter as _m
+
             importlib.reload(_m)
             # After reload with mock, should detect as available
             # We just verify the function signature works
@@ -116,6 +115,7 @@ class TestPfpJob:
 
     def test_elapsed_s_float_after_start(self) -> None:
         import time
+
         job = PfpJob()
         job.start_time = time.time()
         assert isinstance(job.elapsed_s, float)
@@ -123,6 +123,7 @@ class TestPfpJob:
 
     def test_elapsed_frozen_after_end(self) -> None:
         import time
+
         job = PfpJob()
         t0 = time.time()
         job.start_time = t0
@@ -192,6 +193,7 @@ class TestLaunchPfp:
             launch_pfp(job, tdb_path=str(tdb), zpf_dir=str(zpf), points=[0, 1], pressure=101325.0, temperature=298.15)
             # Give thread a moment to start
             import time
+
             time.sleep(0.05)
         assert job.state == "running"
 
@@ -216,11 +218,24 @@ class TestLaunchPfp:
 
         captured: list[str] = []
 
-        def fake_run(j: Any, tdb_path: str, zpf_dir: str, points: Any, pressure: Any, temperature: Any, method: str, tol: Any, maxiter: Any, output_path: str) -> None:
+        def fake_run(
+            j: Any,
+            tdb_path: str,
+            zpf_dir: str,
+            points: Any,
+            pressure: Any,
+            temperature: Any,
+            method: str,
+            tol: Any,
+            maxiter: Any,
+            output_path: str,
+        ) -> None:
             captured.append(output_path)
 
         with patch("phaseforge_studio.pfp_adapter._run_pfp", side_effect=fake_run):
             launch_pfp(job, tdb_path=str(tdb), zpf_dir=str(zpf), points=[0], pressure=101325.0, temperature=298.15)
-            import time; time.sleep(0.05)
+            import time
+
+            time.sleep(0.05)
 
         assert captured and "fitted" in captured[0]

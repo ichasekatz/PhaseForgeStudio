@@ -6,8 +6,6 @@ import json
 import time
 from pathlib import Path
 
-import pytest
-
 from phaseforge_studio.benchmark_cache import (
     clear_cache,
     hash_file,

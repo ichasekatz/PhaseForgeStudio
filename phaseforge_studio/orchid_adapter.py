@@ -82,6 +82,7 @@ def stop_orchid_server() -> None:
         _orchid_proc.terminate()
     _orchid_proc = None
 
+
 _ORCHID_BASE = "https://data.orchid-project.org"
 _CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "orchid-mcp"
 
@@ -155,6 +156,7 @@ def check_orchid_mcp() -> bool:
     """Return True if the ``orchid-mcp`` package is importable."""
     try:
         import orchid_mcp  # noqa: F401
+
         return True
     except ImportError:
         return False
@@ -166,6 +168,7 @@ def orchid_install_hint() -> str:
 
 def _mcp_call(func_name: str, **kwargs: Any) -> Any:
     import orchid_mcp
+
     fn = getattr(orchid_mcp, func_name)
     return fn(**kwargs)
 

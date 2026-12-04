@@ -19,7 +19,6 @@ from phaseforge_studio.sage_adapter import (
     validate_id,
 )
 
-
 # ---------------------------------------------------------------------------
 # Detection helpers
 # ---------------------------------------------------------------------------
@@ -42,6 +41,7 @@ class TestSageDetection:
     def test_sage_installed_when_importable(self) -> None:
         try:
             import sage_mcp  # noqa: F401
+
             assert check_sage_installed() is True
         except ImportError:
             assert check_sage_installed() is False
@@ -49,6 +49,7 @@ class TestSageDetection:
     def test_model_guide_installed_when_importable(self) -> None:
         try:
             import calphad_model_guide  # noqa: F401
+
             assert check_model_guide_installed() is True
         except ImportError:
             assert check_model_guide_installed() is False

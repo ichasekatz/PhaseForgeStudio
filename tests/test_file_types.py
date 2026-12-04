@@ -12,8 +12,6 @@ import textwrap
 from pathlib import Path
 from unittest import TestCase
 
-import pytest
-
 from phaseforge_studio.core.file_types import (
     FT_CIF,
     FT_CSV,

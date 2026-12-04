@@ -8,11 +8,9 @@ import urllib.error
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from phaseforge_studio.orchid_adapter import (
-    _orchid_offline,
     _local_data_dir,
+    _orchid_offline,
     check_orchid_mcp,
     compare_to_dft,
     get_formation_enthalpy,
@@ -80,23 +78,29 @@ class TestOrchidSearchSystems:
         mock_resp.__exit__ = MagicMock(return_value=False)
         mock_resp.read.return_value = encoded
 
-        with patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False), \
-             patch("urllib.request.urlopen", return_value=mock_resp):
+        with (
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False),
+            patch("urllib.request.urlopen", return_value=mock_resp),
+        ):
             result = orchid_search_systems(["Al", "Fe"])
         assert isinstance(result, list)
 
     def test_returns_empty_list_on_network_failure(self) -> None:
-        with patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False), \
-             patch("urllib.request.urlopen", side_effect=urllib.error.URLError("timeout")):
+        with (
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False),
+            patch("urllib.request.urlopen", side_effect=urllib.error.URLError("timeout")),
+        ):
             result = orchid_search_systems(["Cu", "Zr"])
         assert isinstance(result, list)
 
     def test_uses_mcp_when_available(self) -> None:
         mock_mcp = MagicMock()
         mock_mcp.search_systems.return_value = [{"system": "Al-Ni"}]
-        with patch.dict("sys.modules", {"orchid_mcp": mock_mcp}), \
-             patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=True), \
-             patch("phaseforge_studio.orchid_adapter._mcp_call", return_value=[{"system": "Al-Ni"}]):
+        with (
+            patch.dict("sys.modules", {"orchid_mcp": mock_mcp}),
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=True),
+            patch("phaseforge_studio.orchid_adapter._mcp_call", return_value=[{"system": "Al-Ni"}]),
+        ):
             result = orchid_search_systems(["Al", "Ni"])
         assert isinstance(result, list)
 
@@ -109,14 +113,18 @@ class TestGetPhaseDigram:
         mock_resp.__enter__ = lambda s: s
         mock_resp.__exit__ = MagicMock(return_value=False)
         mock_resp.read.return_value = encoded
-        with patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False), \
-             patch("urllib.request.urlopen", return_value=mock_resp):
+        with (
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False),
+            patch("urllib.request.urlopen", return_value=mock_resp),
+        ):
             result = get_phase_diagram("Cu-Zr")
         assert isinstance(result, dict)
 
     def test_returns_error_dict_on_network_failure(self) -> None:
-        with patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False), \
-             patch("urllib.request.urlopen", side_effect=urllib.error.URLError("refused")):
+        with (
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False),
+            patch("urllib.request.urlopen", side_effect=urllib.error.URLError("refused")),
+        ):
             result = get_phase_diagram("Al-Fe")
         assert isinstance(result, dict)
         assert "error" in result or "system" in result
@@ -136,29 +144,37 @@ class TestGetFormationEnthalpy:
 
 class TestListTdbFiles:
     def test_returns_list(self) -> None:
-        with patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False), \
-             patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline")):
+        with (
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False),
+            patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline")),
+        ):
             result = list_tdb_files()
         assert isinstance(result, list)
 
     def test_returns_empty_on_network_failure(self) -> None:
-        with patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False), \
-             patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline")):
+        with (
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False),
+            patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline")),
+        ):
             result = list_tdb_files(elements=["Al", "Ni"])
         assert isinstance(result, list)
 
     def test_filters_by_element_via_mcp(self) -> None:
         filtered = [{"file_id": "abc", "elements": ["Al", "Ni"]}]
-        with patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=True), \
-             patch("phaseforge_studio.orchid_adapter._mcp_call", return_value=filtered):
+        with (
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=True),
+            patch("phaseforge_studio.orchid_adapter._mcp_call", return_value=filtered),
+        ):
             result = list_tdb_files(elements=["Al", "Ni"])
         assert isinstance(result, list)
 
 
 class TestGetTdbContent:
     def test_returns_string_via_mcp(self) -> None:
-        with patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=True), \
-             patch("phaseforge_studio.orchid_adapter._mcp_call", return_value="$ TDB content"):
+        with (
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=True),
+            patch("phaseforge_studio.orchid_adapter._mcp_call", return_value="$ TDB content"),
+        ):
             result = get_tdb_content("abc123")
         assert isinstance(result, str)
 
@@ -169,14 +185,18 @@ class TestGetTdbContent:
         mock_resp.__enter__ = lambda s: s
         mock_resp.__exit__ = MagicMock(return_value=False)
         mock_resp.read.return_value = encoded
-        with patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False), \
-             patch("urllib.request.urlopen", return_value=mock_resp):
+        with (
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False),
+            patch("urllib.request.urlopen", return_value=mock_resp),
+        ):
             result = get_tdb_content("abc123")
         assert isinstance(result, str)
 
     def test_error_string_on_network_failure(self) -> None:
-        with patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False), \
-             patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline")):
+        with (
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=False),
+            patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline")),
+        ):
             result = get_tdb_content("missing_id")
         assert isinstance(result, str)
         assert "Error" in result or "error" in result.lower()
@@ -191,7 +211,9 @@ class TestCompareToDft:
 
     def test_returns_dict_with_mcp(self) -> None:
         payload = {"system": "Al-Ni", "comparison": []}
-        with patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=True), \
-             patch("phaseforge_studio.orchid_adapter._mcp_call", return_value=payload):
+        with (
+            patch("phaseforge_studio.orchid_adapter.check_orchid_mcp", return_value=True),
+            patch("phaseforge_studio.orchid_adapter._mcp_call", return_value=payload),
+        ):
             result = compare_to_dft("Al-Ni")
         assert isinstance(result, dict)

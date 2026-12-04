@@ -105,8 +105,7 @@ class JobManager:
     Usage::
 
         mgr = JobManager()
-        job_id = mgr.register(framework="mf", job_type="sqs_tdb", name="Ni-Re FCC",
-                              workdir="/path/to/run", job_state=existing_job_state)
+        job_id = mgr.register(framework="mf", job_type="sqs_tdb", name="Ni-Re FCC", workdir="/path/to/run", job_state=existing_job_state)
         mgr.set_state(job_id, "running")
         # ... later ...
         mgr.set_state(job_id, "done", output_files=["/path/to/result.tdb"])

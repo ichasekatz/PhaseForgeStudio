@@ -448,10 +448,7 @@ def list_roots() -> list[dict[str, Any]]:
     Returns:
         List of dicts with ``label``, ``path``, ``exists``.
     """
-    return [
-        {"label": k, "path": str(v), "exists": v.exists()}
-        for k, v in sorted(_universal_roots.items())
-    ]
+    return [{"label": k, "path": str(v), "exists": v.exists()} for k, v in sorted(_universal_roots.items())]
 
 
 def universal_browse(root_label: str, rel: str) -> dict[str, Any]:

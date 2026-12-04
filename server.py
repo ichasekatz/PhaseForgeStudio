@@ -38,6 +38,7 @@ if _venv_sp.exists():
         sys.path.insert(0, _vs)
     # Process .pth files the site module may have skipped
     import site as _site
+
     _site.addsitedir(_vs)
 
 for _src in [
@@ -187,9 +188,7 @@ _install_lock = threading.Lock()
 _startup_jobs: dict[str, dict] = {}  # pkg_key → {job_id, label}
 
 
-def _run_install_job(
-    job_id: str, key: str, cfg: dict, override_spec: str | None = None
-) -> None:
+def _run_install_job(job_id: str, key: str, cfg: dict, override_spec: str | None = None) -> None:
     result = deps_install(key, cfg, override_spec)
     with _install_lock:
         _install_jobs[job_id]["status"] = "done"
@@ -199,15 +198,14 @@ def _run_install_job(
 def _auto_install_on_startup(cfg: dict) -> None:
     """Install missing installable packages in background threads on server start."""
     from phaseforge_studio.deps_manager import check_py_status as _check
+
     missing = [p for p in _check(cfg) if not p["available"] and p["installable"]]
     for pkg in missing:
         job_id = str(uuid.uuid4())[:8]
         with _install_lock:
             _install_jobs[job_id] = {"status": "running", "result": None}
             _startup_jobs[pkg["key"]] = {"job_id": job_id, "label": pkg["label"]}
-        t = threading.Thread(
-            target=_run_install_job, args=(job_id, pkg["key"], cfg), daemon=True
-        )
+        t = threading.Thread(target=_run_install_job, args=(job_id, pkg["key"], cfg), daemon=True)
         t.start()
         print(f"  auto-installing: {pkg['label']} (job {job_id})")
 
@@ -218,6 +216,7 @@ _files_dir = _server_dir / "Files"
 def _auto_workdir(workspace: str) -> Path:
     """Return and create an auto-generated job directory under GUI/Files/<workspace>/."""
     import datetime
+
     ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     p = _files_dir / workspace / f"job_{ts}"
     p.mkdir(parents=True, exist_ok=True)
@@ -477,6 +476,7 @@ class StudioHandler(BaseHTTPRequestHandler):
         elif path == "/api/paipai_status":
             from phaseforge_studio.paipai import _paipai as _pp
             from phaseforge_studio.paipai import get_paipai_progress
+
             wd = _pp.workdir
             progress: dict[str, Any] = {}
             if wd and wd.is_dir():
@@ -484,12 +484,14 @@ class StudioHandler(BaseHTTPRequestHandler):
                     progress = get_paipai_progress(wd)
                 except Exception:
                     pass
-            self._json({
-                "state": _pp.state,
-                "installed": check_paipai_installed(),
-                "log_tail": _pp.log[-60:],
-                "progress": progress,
-            })
+            self._json(
+                {
+                    "state": _pp.state,
+                    "installed": check_paipai_installed(),
+                    "log_tail": _pp.log[-60:],
+                    "progress": progress,
+                }
+            )
 
         # ── Dependency status / install ───────────────────────────────────────
         elif path == "/api/deps/status":
@@ -531,10 +533,12 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         # ── ORCHID GET endpoints (query-string based) ────────────────────────
         elif path == "/api/orchid/status":
-            self._json({
-                "mcp_available": check_orchid_mcp(),
-                "hint": orchid_install_hint() if not check_orchid_mcp() else None,
-            })
+            self._json(
+                {
+                    "mcp_available": check_orchid_mcp(),
+                    "hint": orchid_install_hint() if not check_orchid_mcp() else None,
+                }
+            )
 
         elif path == "/api/orchid/search":
             elements = qs.get("elements", [])
@@ -622,11 +626,13 @@ class StudioHandler(BaseHTTPRequestHandler):
         # ------------------------------------------------------------------
 
         elif path == "/api/sage/status":
-            self._json({
-                "sage_installed": check_sage_installed(),
-                "model_guide_installed": check_model_guide_installed(),
-                "hint": sage_install_hint(),
-            })
+            self._json(
+                {
+                    "sage_installed": check_sage_installed(),
+                    "model_guide_installed": check_model_guide_installed(),
+                    "hint": sage_install_hint(),
+                }
+            )
 
         elif path == "/api/sage/model_library":
             try:
@@ -763,11 +769,13 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"error": "assessment required"}, 400)
                 return
             try:
-                self._json(get_dashboard(
-                    assessment,
-                    section=qs.get("section", [None])[0],
-                    max_items=int(qs.get("max_items", ["50"])[0]),
-                ))
+                self._json(
+                    get_dashboard(
+                        assessment,
+                        section=qs.get("section", [None])[0],
+                        max_items=int(qs.get("max_items", ["50"])[0]),
+                    )
+                )
             except Exception as exc:
                 self._json({"error": str(exc)})
 
@@ -777,12 +785,14 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"error": "assessment required"}, 400)
                 return
             try:
-                self._json(get_evidence_manifest(
-                    assessment,
-                    kind=qs.get("kind", [None])[0],
-                    limit=int(qs.get("limit", ["50"])[0]),
-                    offset=int(qs.get("offset", ["0"])[0]),
-                ))
+                self._json(
+                    get_evidence_manifest(
+                        assessment,
+                        kind=qs.get("kind", [None])[0],
+                        limit=int(qs.get("limit", ["50"])[0]),
+                        offset=int(qs.get("offset", ["0"])[0]),
+                    )
+                )
             except Exception as exc:
                 self._json({"error": str(exc)})
 
@@ -793,13 +803,15 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"error": "ref required"}, 400)
                 return
             try:
-                self._json(plan_reproduction(
-                    ref,
-                    run_root=body.get("run_root"),
-                    python=body.get("python"),
-                    pfp=body.get("pfp"),
-                    nproc=int(body.get("nproc", 4)),
-                ))
+                self._json(
+                    plan_reproduction(
+                        ref,
+                        run_root=body.get("run_root"),
+                        python=body.get("python"),
+                        pfp=body.get("pfp"),
+                        nproc=int(body.get("nproc", 4)),
+                    )
+                )
             except Exception as exc:
                 self._json({"error": str(exc)})
 
@@ -812,14 +824,16 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"error": "ref, step_id, and run_root required"}, 400)
                 return
             try:
-                self._json(start_step(
-                    ref,
-                    step_id,
-                    run_root,
-                    confirm=bool(body.get("confirm", False)),
-                    allow_long=bool(body.get("allow_long", False)),
-                    env_extra=body.get("env_extra"),
-                ))
+                self._json(
+                    start_step(
+                        ref,
+                        step_id,
+                        run_root,
+                        confirm=bool(body.get("confirm", False)),
+                        allow_long=bool(body.get("allow_long", False)),
+                        env_extra=body.get("env_extra"),
+                    )
+                )
             except Exception as exc:
                 self._json({"error": str(exc)})
 
@@ -831,12 +845,14 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"error": "ref and run_root required"}, 400)
                 return
             try:
-                self._json(step_status(
-                    ref,
-                    run_root,
-                    step_id=body.get("step_id"),
-                    wait_s=float(body.get("wait_s", 0)),
-                ))
+                self._json(
+                    step_status(
+                        ref,
+                        run_root,
+                        step_id=body.get("step_id"),
+                        wait_s=float(body.get("wait_s", 0)),
+                    )
+                )
             except Exception as exc:
                 self._json({"error": str(exc)})
 
@@ -862,12 +878,14 @@ class StudioHandler(BaseHTTPRequestHandler):
         elif path == "/api/sage/compute_ids":
             body = self._body_json()
             try:
-                self._json(compute_ids(
-                    pid=body.get("pid"),
-                    locator=body.get("locator"),
-                    state=body.get("state"),
-                    observation_key=body.get("observation_key"),
-                ))
+                self._json(
+                    compute_ids(
+                        pid=body.get("pid"),
+                        locator=body.get("locator"),
+                        state=body.get("state"),
+                        observation_key=body.get("observation_key"),
+                    )
+                )
             except Exception as exc:
                 self._json({"error": str(exc)})
 
@@ -1051,7 +1069,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._json({"templates": list_templates()})
 
         elif path.startswith("/api/benchmark/template/"):
-            tmpl_name = path[len("/api/benchmark/template/"):]
+            tmpl_name = path[len("/api/benchmark/template/") :]
             try:
                 result = apply_template(tmpl_name)
                 self._json({"ok": True, "config": result})
@@ -1059,7 +1077,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"error": str(exc)}, 404)
 
         elif path.startswith("/api/benchmark/status/"):
-            bm_id = path[len("/api/benchmark/status/"):]
+            bm_id = path[len("/api/benchmark/status/") :]
             status = get_benchmark_status(bm_id)
             if status is None:
                 self._json({"error": "not found"}, 404)
@@ -1067,7 +1085,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json(status)
 
         elif path.startswith("/api/benchmark/report/"):
-            bm_id = path[len("/api/benchmark/report/"):]
+            bm_id = path[len("/api/benchmark/report/") :]
             status = get_benchmark_status(bm_id)
             if status is None:
                 self._json({"error": "not found"}, 404)
@@ -1080,7 +1098,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self.wfile.write(text.encode())
 
         elif path.startswith("/api/benchmark/export_json/"):
-            bm_id = path[len("/api/benchmark/export_json/"):]
+            bm_id = path[len("/api/benchmark/export_json/") :]
             status = get_benchmark_status(bm_id)
             if status is None:
                 self._json({"error": "not found"}, 404)
@@ -1095,24 +1113,40 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self.send_header("Content-Disposition", f'attachment; filename="benchmark_{bm_id}.json"')
                 self.end_headers()
                 import json as _json
+
                 self.wfile.write(_json.dumps(export, indent=2).encode())
 
         elif path.startswith("/api/benchmark/csv/"):
-            bm_id = path[len("/api/benchmark/csv/"):]
+            bm_id = path[len("/api/benchmark/csv/") :]
             status = get_benchmark_status(bm_id)
             if status is None:
                 self._json({"error": "not found"}, 404)
             else:
                 import csv as _csv
                 import io as _io
+
                 buf = _io.StringIO()
                 writer = _csv.writer(buf)
-                writer.writerow([
-                    "mlip", "state", "elapsed_s", "energy_mae", "energy_rmse",
-                    "force_mae", "f1", "accuracy", "precision", "recall",
-                    "jaccard", "mad_t", "rmsd_t", "n_boundaries",
-                    "composite_score", "pareto",
-                ])
+                writer.writerow(
+                    [
+                        "mlip",
+                        "state",
+                        "elapsed_s",
+                        "energy_mae",
+                        "energy_rmse",
+                        "force_mae",
+                        "f1",
+                        "accuracy",
+                        "precision",
+                        "recall",
+                        "jaccard",
+                        "mad_t",
+                        "rmsd_t",
+                        "n_boundaries",
+                        "composite_score",
+                        "pareto",
+                    ]
+                )
                 ranking_map = {r.get("mlip", ""): r for r in (status.get("ranking") or [])}
                 for mlip, job in status.get("mlip_jobs", {}).items():
                     m = job.get("metrics") or {}
@@ -1120,24 +1154,26 @@ class StudioHandler(BaseHTTPRequestHandler):
                     bnd = m.get("boundary", {}) if m.get("available") else {}
                     em = (status.get("energy_result") or {}).get("mlips", {}).get(mlip, {})
                     rk = ranking_map.get(mlip, {})
-                    writer.writerow([
-                        mlip,
-                        job.get("state", ""),
-                        _fmt_or_blank(job.get("elapsed_s")),
-                        _fmt_or_blank(em.get("energy_mae")),
-                        _fmt_or_blank(em.get("energy_rmse")),
-                        _fmt_or_blank(em.get("force_mae")),
-                        _fmt_or_blank(cls.get("f1")),
-                        _fmt_or_blank(cls.get("accuracy")),
-                        _fmt_or_blank(cls.get("precision")),
-                        _fmt_or_blank(cls.get("recall")),
-                        _fmt_or_blank(cls.get("jaccard")),
-                        _fmt_or_blank(bnd.get("mad_t")),
-                        _fmt_or_blank(bnd.get("rmsd_t")),
-                        bnd.get("n_boundaries_matched", ""),
-                        _fmt_or_blank(rk.get("composite_score")),
-                        str(rk.get("pareto", False)).lower(),
-                    ])
+                    writer.writerow(
+                        [
+                            mlip,
+                            job.get("state", ""),
+                            _fmt_or_blank(job.get("elapsed_s")),
+                            _fmt_or_blank(em.get("energy_mae")),
+                            _fmt_or_blank(em.get("energy_rmse")),
+                            _fmt_or_blank(em.get("force_mae")),
+                            _fmt_or_blank(cls.get("f1")),
+                            _fmt_or_blank(cls.get("accuracy")),
+                            _fmt_or_blank(cls.get("precision")),
+                            _fmt_or_blank(cls.get("recall")),
+                            _fmt_or_blank(cls.get("jaccard")),
+                            _fmt_or_blank(bnd.get("mad_t")),
+                            _fmt_or_blank(bnd.get("rmsd_t")),
+                            bnd.get("n_boundaries_matched", ""),
+                            _fmt_or_blank(rk.get("composite_score")),
+                            str(rk.get("pareto", False)).lower(),
+                        ]
+                    )
                 csv_text = buf.getvalue()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/csv; charset=utf-8")
@@ -1148,18 +1184,14 @@ class StudioHandler(BaseHTTPRequestHandler):
         elif path.startswith("/benchmark_file/"):
             # Serve files from benchmark run directories.
             # Format: /benchmark_file/<benchmark_id>/<mlip>/<filename>
-            rel = unquote(path[len("/benchmark_file/"):])
+            rel = unquote(path[len("/benchmark_file/") :])
             parts = rel.split("/", 2)
             if len(parts) < 3:
                 self._json({"error": "invalid path"}, 400)
                 return
             bm_id, mlip_raw, filename = parts[0], parts[1], parts[2]
             bm_workdir_str = self.cfg.get("benchmark_workdir", "")
-            bm_base = (
-                Path(bm_workdir_str).expanduser().resolve() / "benchmarks"
-                if bm_workdir_str
-                else _files_dir / "benchmark"
-            )
+            bm_base = Path(bm_workdir_str).expanduser().resolve() / "benchmarks" if bm_workdir_str else _files_dir / "benchmark"
             target: Path | None = None
             if bm_base.is_dir():
                 for d in bm_base.iterdir():
@@ -1193,11 +1225,7 @@ class StudioHandler(BaseHTTPRequestHandler):
         elif path.startswith("/pf_file/"):
             rel = unquote(path[len("/pf_file/") :])
             _pf_wdir_str = self.cfg.get("pf_workdir", "")
-            workdir = (
-                Path(_pf_wdir_str).expanduser().resolve()
-                if _pf_wdir_str
-                else _files_dir / "mf"
-            )
+            workdir = Path(_pf_wdir_str).expanduser().resolve() if _pf_wdir_str else _files_dir / "mf"
             target = (workdir / rel).resolve()
             if not str(target).startswith(str(workdir)):
                 self._json({"error": "forbidden"}, 403)
@@ -1385,11 +1413,7 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         elif path == "/api/pf_outputs":
             workdir_str = self.cfg.get("pf_workdir", "")
-            workdir = (
-                Path(workdir_str).expanduser().resolve()
-                if workdir_str
-                else _files_dir / "mf"
-            )
+            workdir = Path(workdir_str).expanduser().resolve() if workdir_str else _files_dir / "mf"
             if not workdir.is_dir():
                 self._json({"tdb": [], "png": []})
                 return
@@ -1406,6 +1430,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"error": "key required"}, 400)
                 return
             import uuid as _uuid
+
             job_id = str(_uuid.uuid4())[:8]
             with _install_lock:
                 _install_jobs[job_id] = {"status": "running", "result": None}
@@ -1425,6 +1450,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"error": "key required"}, 400)
                 return
             from phaseforge_studio.deps_manager import _PY_PACKAGES as _pkgs  # noqa: N811
+
             meta = _pkgs.get(key)
             src_key = meta.get("source_key") if meta else None
             if not src_key:
@@ -1465,12 +1491,14 @@ class StudioHandler(BaseHTTPRequestHandler):
                     progress = get_paipai_progress(wd)
                 except Exception:
                     pass
-            self._json({
-                "state": _paipai.state,
-                "installed": check_paipai_installed(),
-                "log_tail": _paipai.log[-60:],
-                "progress": progress,
-            })
+            self._json(
+                {
+                    "state": _paipai.state,
+                    "installed": check_paipai_installed(),
+                    "log_tail": _paipai.log[-60:],
+                    "progress": progress,
+                }
+            )
 
         elif path == "/api/paipai_run":
             if _paipai.state == "running":
@@ -1507,8 +1535,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"error": "struc.in not found and no poscar_text supplied"}, 400)
                 return
             # Save config
-            for key in ("workdir", "lattice_name", "model", "device", "fast", "slow",
-                        "steps", "temperature", "pool_cap"):
+            for key in ("workdir", "lattice_name", "model", "device", "fast", "slow", "steps", "temperature", "pool_cap"):
                 cfg_key = f"paipai_{key}"
                 if key in body:
                     self.cfg[cfg_key] = body[key]
@@ -1561,12 +1588,12 @@ class StudioHandler(BaseHTTPRequestHandler):
                     workdir=workdir,
                     lattice_name=body.get("lattice_name", "FCC"),
                     scale=float(body.get("scale", 1.0)),
-                    lattice_vectors=body.get("lattice_vectors", [[3.52,0,0],[0,3.52,0],[0,0,3.52]]),
+                    lattice_vectors=body.get("lattice_vectors", [[3.52, 0, 0], [0, 3.52, 0], [0, 0, 3.52]]),
                     host_elements=body.get("host_elements", ["Ni"]),
                     host_counts=[int(x) for x in body.get("host_counts", [1])],
                     interstitial_elements=body.get("interstitial_elements", []),
                     interstitial_counts=[int(x) for x in body.get("interstitial_counts", [])],
-                    coords=[(c[0], c[1], c[2], c[3]) for c in body.get("coords", [[0,0,0,"Ni"]])],
+                    coords=[(c[0], c[1], c[2], c[3]) for c in body.get("coords", [[0, 0, 0, "Ni"]])],
                     coord_type=body.get("coord_type", "Shuffle"),
                 )
                 self._json({"ok": True, "path": str(p)})
@@ -1575,10 +1602,12 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         # ── ORCHID endpoints ─────────────────────────────────────────────────
         elif path == "/api/orchid/status":
-            self._json({
-                "mcp_available": check_orchid_mcp(),
-                "hint": orchid_install_hint() if not check_orchid_mcp() else None,
-            })
+            self._json(
+                {
+                    "mcp_available": check_orchid_mcp(),
+                    "hint": orchid_install_hint() if not check_orchid_mcp() else None,
+                }
+            )
 
         elif path == "/api/orchid/search":
             try:
@@ -1750,9 +1779,11 @@ class StudioHandler(BaseHTTPRequestHandler):
                     compute_binary_diagram,
                     compute_diagram_from_file,
                 )
+
                 if tdb_content:
                     data = compute_binary_diagram(
-                        tdb_content, elements,
+                        tdb_content,
+                        elements,
                         T_min=float(body.get("T_min", 300)),
                         T_max=float(body.get("T_max", 2000)),
                         n_T=int(body.get("n_T", 60)),
@@ -1760,7 +1791,8 @@ class StudioHandler(BaseHTTPRequestHandler):
                     )
                 elif tdb_path:
                     data = compute_diagram_from_file(
-                        tdb_path, elements,
+                        tdb_path,
+                        elements,
                         T_min=float(body.get("T_min", 300)),
                         T_max=float(body.get("T_max", 2000)),
                         n_T=int(body.get("n_T", 60)),
@@ -1785,10 +1817,12 @@ class StudioHandler(BaseHTTPRequestHandler):
                 return
             custom_toml = body.get("blade_toml", "") or ""
             if custom_toml:
-                self._json({
-                    "message": f"BLADE configured with custom TOML: {custom_toml}",
-                    "run_cmd": f"cd {blade_path1} && pixi run python examples/tdb_gen.py {custom_toml}",
-                })
+                self._json(
+                    {
+                        "message": f"BLADE configured with custom TOML: {custom_toml}",
+                        "run_cmd": f"cd {blade_path1} && pixi run python examples/tdb_gen.py {custom_toml}",
+                    }
+                )
                 return
             # Generate TOML from form fields
             elements = body.get("elements", [])
@@ -1820,6 +1854,7 @@ T_max = {T_max}
 T_step = {T_step}
 """
             import pathlib
+
             blade_root = pathlib.Path(blade_path1).expanduser()
             toml_out = blade_root / "pfs_generated.toml"
             try:
@@ -1828,12 +1863,14 @@ T_step = {T_step}
             except OSError:
                 toml_path_str = "(could not write — check BLADE Root path)"
             run_cmd = f"cd {blade_path1} && pixi run python examples/tdb_gen.py {toml_path_str}"
-            self._json({
-                "message": f"TOML generated at {toml_path_str}",
-                "toml_path": toml_path_str,
-                "toml_content": toml_content,
-                "run_cmd": run_cmd,
-            })
+            self._json(
+                {
+                    "message": f"TOML generated at {toml_path_str}",
+                    "toml_path": toml_path_str,
+                    "toml_content": toml_content,
+                    "run_cmd": run_cmd,
+                }
+            )
 
         # ── PhaseForgePlus endpoints ─────────────────────────────────────────
         elif path == "/api/pfp_run":
@@ -1905,6 +1942,7 @@ T_step = {T_step}
             try:
                 from espei.utils import database_symbols_to_fit, unpack_piecewise
                 from phaseforgeplus.io import load_tdb
+
                 db = load_tdb(str(Path(tdb_path).expanduser()))
                 symbols = database_symbols_to_fit(db)
                 values = [float(unpack_piecewise(db.symbols[s])) for s in symbols]
@@ -2274,16 +2312,19 @@ T_step = {T_step}
                     sp = slab_dir / f"slab_{i:03d}.vasp"
                     slab.to(fmt="poscar", filename=str(sp))
                     out_paths.append(str(sp.relative_to(path1)))
-                self._json({
-                    "ok": True,
-                    "miller_index": miller_index,
-                    "n_slabs": len(slabs),
-                    "slab_paths": out_paths,
-                })
+                self._json(
+                    {
+                        "ok": True,
+                        "miller_index": miller_index,
+                        "n_slabs": len(slabs),
+                        "slab_paths": out_paths,
+                    }
+                )
             except ImportError:
                 self._json({"error": "pymatgen not installed — cannot generate slabs"}, 500)
             except Exception as exc:
                 import traceback as tb
+
                 self._json({"error": str(exc), "traceback": tb.format_exc()}, 500)
 
         elif path == "/api/mf_md":
@@ -2316,7 +2357,6 @@ T_step = {T_step}
             def _run_mf_md() -> None:
                 import sys
                 import traceback as tb
-
 
                 mf_src = Path(__file__).parent / "MaterialsFramework" / "src"
                 if str(mf_src) not in sys.path:
@@ -2432,7 +2472,7 @@ T_step = {T_step}
                 return
             composition_dict: dict[str, float] = body.get("composition", {})
             if not composition_dict:
-                self._json({"error": "composition dict required, e.g. {\"Al\": 0.5, \"Ni\": 0.5}"}, 400)
+                self._json({"error": 'composition dict required, e.g. {"Al": 0.5, "Ni": 0.5}'}, 400)
                 return
             crystal_structure: str = body.get("crystal_structure", "fcc")
             supercell_size: list[int] = body.get("supercell_size", [2, 2, 2])
@@ -2440,11 +2480,13 @@ T_step = {T_step}
             n_structures: int = int(body.get("n_structures", 1))
             try:
                 import sys
+
                 mf_src = Path(__file__).parent / "MaterialsFramework" / "src"
                 if str(mf_src) not in sys.path:
                     sys.path.insert(0, str(mf_src))
                 from materialsframework.tools.sqsgen import SqsGenerator
                 from pymatgen.core import Composition as PmgComposition
+
                 comp = PmgComposition(composition_dict)
                 gen = SqsGenerator(
                     composition=comp,
@@ -2456,15 +2498,18 @@ T_step = {T_step}
                 result = gen.generate()
                 struct = result.get("structure")
                 struct_dict = struct.as_dict() if struct and hasattr(struct, "as_dict") else {}
-                self._json({
-                    "ok": True,
-                    "objective": float(result.get("objective", 0.0)),
-                    "structure": struct_dict,
-                })
+                self._json(
+                    {
+                        "ok": True,
+                        "objective": float(result.get("objective", 0.0)),
+                        "structure": struct_dict,
+                    }
+                )
             except ImportError as exc:
                 self._json({"error": f"Missing dependency: {exc}"}, 500)
             except Exception as exc:
                 import traceback as tb
+
                 self._json({"error": str(exc), "traceback": tb.format_exc()}, 500)
 
         elif path == "/api/mf_stability_map":
@@ -2483,11 +2528,13 @@ T_step = {T_step}
             step: float = float(body.get("step", 0.1))
             try:
                 import sys
+
                 mf_src = Path(__file__).parent / "MaterialsFramework" / "src"
                 if str(mf_src) not in sys.path:
                     sys.path.insert(0, str(mf_src))
                 from materialsframework.calculators.registry import get_calculator
                 from materialsframework.tools.stability_map import StabilityMap
+
                 _device_calcs = {"grace", "mace", "chgnet", "orb", "sevennet", "m3gnet", "mattersim"}
                 calc_kwargs: dict[str, Any] = {}
                 if model:
@@ -2502,6 +2549,7 @@ T_step = {T_step}
                 self._json({"error": f"Missing dependency: {exc}"}, 500)
             except Exception as exc:
                 import traceback as tb
+
                 self._json({"error": str(exc), "traceback": tb.format_exc()}, 500)
 
         elif path == "/api/mf_cluster_expansion":
@@ -2522,11 +2570,13 @@ T_step = {T_step}
                 import sys
 
                 from ase.io import read as ase_read
+
                 mf_src = Path(__file__).parent / "MaterialsFramework" / "src"
                 if str(mf_src) not in sys.path:
                     sys.path.insert(0, str(mf_src))
                 from materialsframework.calculators.registry import get_calculator
                 from materialsframework.tools.cluster_expansion import ClusterExpansion
+
                 path1 = Path(self.cfg.get("path1", "")).expanduser().resolve()
                 structures = [ase_read(str(path1 / p)) for p in structures_paths]
                 _device_calcs = {"grace", "mace", "chgnet", "orb", "sevennet", "m3gnet", "mattersim"}
@@ -2539,12 +2589,17 @@ T_step = {T_step}
                 ce = ClusterExpansion(calculator=calculator, structures=structures, energies=energies)
                 result = ce.fit()
                 import numpy as np
-                serialisable = {k: (v.tolist() if hasattr(v, "tolist") else float(v) if isinstance(v, (int, float, np.floating)) else str(v)) for k, v in (result or {}).items()}
+
+                serialisable = {
+                    k: (v.tolist() if hasattr(v, "tolist") else float(v) if isinstance(v, (int, float, np.floating)) else str(v))
+                    for k, v in (result or {}).items()
+                }
                 self._json({"ok": True, **serialisable})
             except ImportError as exc:
                 self._json({"error": f"Missing dependency: {exc}"}, 500)
             except Exception as exc:
                 import traceback as tb
+
                 self._json({"error": str(exc), "traceback": tb.format_exc()}, 500)
 
         elif path == "/api/mf_bond_lattice_parameter":
@@ -2565,11 +2620,13 @@ T_step = {T_step}
                 import sys
 
                 import numpy as np
+
                 mf_src = Path(__file__).parent / "MaterialsFramework" / "src"
                 if str(mf_src) not in sys.path:
                     sys.path.insert(0, str(mf_src))
                 from materialsframework.calculators.registry import get_calculator
                 from materialsframework.tools.bond_lattice_parameter import BondLatticeParameter
+
                 _device_calcs = {"grace", "mace", "chgnet", "orb", "sevennet", "m3gnet", "mattersim"}
                 calc_kwargs: dict[str, Any] = {}
                 if model:
@@ -2579,12 +2636,16 @@ T_step = {T_step}
                 calculator = get_calculator(calc_name, **calc_kwargs)
                 blp = BondLatticeParameter(calculator=calculator, elements=elements, lattice_parameters=lattice_parameters or None)
                 result = blp.fit() if hasattr(blp, "fit") else {}
-                serialisable = {k: (v.tolist() if hasattr(v, "tolist") else float(v) if isinstance(v, (int, float, np.floating)) else str(v)) for k, v in (result or {}).items()}
+                serialisable = {
+                    k: (v.tolist() if hasattr(v, "tolist") else float(v) if isinstance(v, (int, float, np.floating)) else str(v))
+                    for k, v in (result or {}).items()
+                }
                 self._json({"ok": True, **serialisable})
             except ImportError as exc:
                 self._json({"error": f"Missing dependency: {exc}"}, 500)
             except Exception as exc:
                 import traceback as tb
+
                 self._json({"error": str(exc), "traceback": tb.format_exc()}, 500)
 
         elif path == "/api/mf_cahn_hilliard":
@@ -2606,16 +2667,19 @@ T_step = {T_step}
             noise: float = float(body.get("noise", 0.01))
             try:
                 import sys
+
                 mf_src = Path(__file__).parent / "MaterialsFramework" / "src"
                 if str(mf_src) not in sys.path:
                     sys.path.insert(0, str(mf_src))
                 from materialsframework.tools.cahn_hilliard import MaterialParameters, PhaseFieldModel, SimulationGrid
+
                 grid = SimulationGrid(nx=nx, ny=ny, dx=dx, dy=dy)
                 mat = MaterialParameters(kappa=kappa, a=a, mobility=mobility, c0=c0, noise=noise)
                 model = PhaseFieldModel(grid=grid, material=mat, dt=dt)
                 model.run_simulation(plot=False)
                 # Return final composition field stats
                 import numpy as np
+
                 phi = model.phi if hasattr(model, "phi") else None
                 result: dict[str, Any] = {
                     "ok": True,
@@ -2633,6 +2697,7 @@ T_step = {T_step}
                 self._json({"error": f"Missing dependency: {exc}"}, 500)
             except Exception as exc:
                 import traceback as tb
+
                 self._json({"error": str(exc), "traceback": tb.format_exc()}, 500)
 
         elif path == "/api/analyze":
@@ -2745,6 +2810,7 @@ T_step = {T_step}
                 elif action_id == "view_structure":
                     # Return XYZ for 3Dmol viewer
                     from phaseforge_studio.structure import _poscar_to_xyz
+
                     text = p.read_text(errors="ignore")
                     xyz = _poscar_to_xyz(text) or text
                     self._json({"ok": True, "target": "mf", "xyz": xyz, "format": "xyz", "label": p.name})
@@ -2756,13 +2822,15 @@ T_step = {T_step}
 
                 elif action_id in ("convert_to_xyz", "convert_to_poscar"):
                     from phaseforge_studio.core.converters import convert_file
+
                     target_fmt = "xyz" if action_id == "convert_to_xyz" else "poscar"
                     converted = convert_file(p, target_fmt)
                     self._json({"ok": True, "content": converted, "format": target_fmt})
 
                 else:
-                    self._json({"ok": True, "action_id": action_id, "path": str(p), "ft": ft,
-                                "note": "generic transfer — handle on client side"})
+                    self._json(
+                        {"ok": True, "action_id": action_id, "path": str(p), "ft": ft, "note": "generic transfer — handle on client side"}
+                    )
             except Exception as exc:
                 self._json({"error": str(exc)}, 500)
 
@@ -2826,12 +2894,12 @@ T_step = {T_step}
             self._json({"ok": True, "benchmark_id": bm_id})
 
         elif path.startswith("/api/benchmark/cancel/"):
-            bm_id = path[len("/api/benchmark/cancel/"):]
+            bm_id = path[len("/api/benchmark/cancel/") :]
             ok = cancel_benchmark(bm_id)
             self._json({"ok": ok})
 
         elif path.startswith("/api/benchmark/delete/"):
-            bm_id = path[len("/api/benchmark/delete/"):]
+            bm_id = path[len("/api/benchmark/delete/") :]
             ok = delete_benchmark(bm_id)
             self._json({"ok": ok})
 

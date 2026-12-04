@@ -22,10 +22,8 @@ from phaseforge_studio.core.artifact_registry import (
     frameworks_for_file,
 )
 from phaseforge_studio.core.file_types import (
-    FT_CSV,
     FT_IMAGE,
     FT_POSCAR,
-    FT_TDB,
     FT_UNKNOWN,
 )
 

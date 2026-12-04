@@ -30,7 +30,7 @@ _PAIPAI_BINARY = "paipai"
 # Candidate search paths in priority order (all checked before giving up).
 # The config key ``paipai_binary`` overrides everything.
 _PAIPAI_SEARCH: list[Path] = [
-    Path.home() / "bin" / "paipai",          # cmake --target install default
+    Path.home() / "bin" / "paipai",  # cmake --target install default
     Path.home() / ".local" / "bin" / "paipai",
     Path("/usr/local/bin/paipai"),
     Path("/opt/local/bin/paipai"),
@@ -88,7 +88,6 @@ def paipai_install_hint() -> str:
 # ---------------------------------------------------------------------------
 # struc.in writer
 # ---------------------------------------------------------------------------
-
 
 
 def write_struc_in(
@@ -245,15 +244,24 @@ def run_paipai(
 
     cmd = [
         _paipai_binary(),
-        "-i", str(workdir / "struc.in"),
-        "--model", model,
-        "--device", device,
-        "--fast", str(fast_workers),
-        "--slow", str(slow_workers),
-        "--steps", str(steps),
-        "--temp", str(temperature),
-        "--pool-cap", str(pool_cap),
-        "--root", str(workdir),
+        "-i",
+        str(workdir / "struc.in"),
+        "--model",
+        model,
+        "--device",
+        device,
+        "--fast",
+        str(fast_workers),
+        "--slow",
+        str(slow_workers),
+        "--steps",
+        str(steps),
+        "--temp",
+        str(temperature),
+        "--pool-cap",
+        str(pool_cap),
+        "--root",
+        str(workdir),
     ]
     state.push_log(f"[paipai] $ {' '.join(cmd)}")
 
@@ -304,9 +312,7 @@ def scan_paipai_outputs(workdir: Path) -> list[dict[str, Any]]:
                 "task_id": task_dir.name,
                 "has_contcar": (task_dir / "CONTCAR").exists(),
                 "source": "refine_outbox",
-                "rel_contcar": str((task_dir / "CONTCAR").relative_to(workdir))
-                if (task_dir / "CONTCAR").exists()
-                else None,
+                "rel_contcar": str((task_dir / "CONTCAR").relative_to(workdir)) if (task_dir / "CONTCAR").exists() else None,
             }
             meta_path = task_dir / "meta.json"
             if meta_path.exists():
@@ -332,14 +338,16 @@ def scan_paipai_outputs(workdir: Path) -> list[dict[str, Any]]:
                 continue
             try:
                 data = json.loads(rpt.read_text())
-                results.append({
-                    "task_id": tid,
-                    "source": "reports",
-                    "meta": data,
-                    "energy": data.get("energy_final"),
-                    "has_contcar": False,
-                    "rel_contcar": None,
-                })
+                results.append(
+                    {
+                        "task_id": tid,
+                        "source": "reports",
+                        "meta": data,
+                        "energy": data.get("energy_final"),
+                        "has_contcar": False,
+                        "rel_contcar": None,
+                    }
+                )
             except Exception:
                 pass
 

@@ -58,9 +58,7 @@ def _rank_mlips_by(
         Sorted list of (mlip_name, metric_value) tuples; None values last.
     """
     ranked = [(m, v.get(metric_key)) for m, v in per_mlip.items()]
-    ranked.sort(
-        key=lambda t: (t[1] is None, t[1] if lower_is_better else -(t[1] or 0))
-    )
+    ranked.sort(key=lambda t: (t[1] is None, t[1] if lower_is_better else -(t[1] or 0)))
     return ranked
 
 
@@ -225,8 +223,7 @@ def build_json_export(
         slim_energy: dict[str, Any] = {}
         for mlip, v in energy_result.get("mlips", {}).items():
             slim_energy[mlip] = {
-                k: v.get(k)
-                for k in ("energy_mae", "energy_rmse", "energy_max_ae", "formation_energy_mae", "n_structures", "n_failed")
+                k: v.get(k) for k in ("energy_mae", "energy_rmse", "energy_max_ae", "formation_energy_mae", "n_structures", "n_failed")
             }
         export["energy_benchmark"] = {
             "available": True,

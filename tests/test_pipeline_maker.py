@@ -5,8 +5,6 @@ from __future__ import annotations
 import time
 from unittest.mock import patch
 
-import pytest
-
 from phaseforge_studio.pipeline_maker import (
     STEP_TYPES,
     StepState,
@@ -95,6 +93,7 @@ class TestStepState:
 class TestPipelineStatus:
     def test_idle_when_no_run(self) -> None:
         import phaseforge_studio.pipeline_maker as pm
+
         old = pm._active_run
         pm._active_run = None
         try:
@@ -106,6 +105,7 @@ class TestPipelineStatus:
 
     def test_cancel_no_run(self) -> None:
         import phaseforge_studio.pipeline_maker as pm
+
         old = pm._active_run
         pm._active_run = None
         try:
@@ -140,10 +140,14 @@ class TestStartPipeline:
             return []
 
         with patch("phaseforge_studio.orchid_adapter.orchid_search_systems", fake_search):
-            start_pipeline([{
-                "step_type": "orchid_search",
-                "config": {"system": "TiAl", "limit": 5},
-            }])
+            start_pipeline(
+                [
+                    {
+                        "step_type": "orchid_search",
+                        "config": {"system": "TiAl", "limit": 5},
+                    }
+                ]
+            )
             time.sleep(0.5)
 
         assert "TiAl" in results
@@ -152,11 +156,13 @@ class TestStartPipeline:
         start_pipeline([{"step_type": "nonexistent_step", "config": {}}])
         time.sleep(0.3)
         import phaseforge_studio.pipeline_maker as pm
+
         if pm._active_run:
             assert pm._active_run.status in ("error", "running", "done")
 
     def test_cancel_sets_flag(self) -> None:
         import phaseforge_studio.pipeline_maker as pm
+
         with patch("phaseforge_studio.pipeline_maker._execute_pipeline"):
             start_pipeline([{"step_type": "orchid_search", "config": {"system": "NiCr"}}])
         result = cancel_pipeline()

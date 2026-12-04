@@ -4,14 +4,12 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from phaseforge_studio.pipeline import _make_tracking_sqs2tdb, _run_pipeline
-
 
 # ---------------------------------------------------------------------------
 # _make_tracking_sqs2tdb
@@ -24,6 +22,7 @@ class TestMakeTrackingSqs2tdb:
     def test_requires_materialsframework(self) -> None:
         try:
             import materialsframework.tools.sqs2tdb  # noqa: F401
+
             mf_available = True
         except ImportError:
             mf_available = False
@@ -44,12 +43,16 @@ class TestMakeTrackingSqs2tdb:
             def _calculate(self, subdir: Path, relax: bool = True) -> None:
                 _FakeSqs2tdb.called_super = True
 
-            class calculator:
+            class calculator:  # noqa: N801
                 traj_file = None
 
         with patch.dict(
             sys.modules,
-            {"materialsframework": MagicMock(), "materialsframework.tools": MagicMock(), "materialsframework.tools.sqs2tdb": MagicMock(Sqs2tdb=_FakeSqs2tdb)},
+            {
+                "materialsframework": MagicMock(),
+                "materialsframework.tools": MagicMock(),
+                "materialsframework.tools.sqs2tdb": MagicMock(Sqs2tdb=_FakeSqs2tdb),
+            },
         ):
             cls = _make_tracking_sqs2tdb()
             assert hasattr(cls, "_calculate")
@@ -58,7 +61,7 @@ class TestMakeTrackingSqs2tdb:
         traj_calls: list[str | None] = []
 
         class _FakeSqs2tdb:
-            class calculator:
+            class calculator:  # noqa: N801
                 traj_file: str | None = None
 
             def _calculate(self, subdir: Path, relax: bool = True) -> None:
@@ -66,7 +69,11 @@ class TestMakeTrackingSqs2tdb:
 
         with patch.dict(
             sys.modules,
-            {"materialsframework": MagicMock(), "materialsframework.tools": MagicMock(), "materialsframework.tools.sqs2tdb": MagicMock(Sqs2tdb=_FakeSqs2tdb)},
+            {
+                "materialsframework": MagicMock(),
+                "materialsframework.tools": MagicMock(),
+                "materialsframework.tools.sqs2tdb": MagicMock(Sqs2tdb=_FakeSqs2tdb),
+            },
         ):
             cls = _make_tracking_sqs2tdb()
             inst = cls()
@@ -143,8 +150,10 @@ class TestRunPipelineErrors:
         job = _make_job(states)
         cfg = self._base_cfg(str(tmp_path))
 
-        with patch("phaseforge_studio.pipeline.list_available_calculators", return_value=[]), \
-             patch.dict(sys.modules, _mock_mf_registry(ImportError("no mf"))):
+        with (
+            patch("phaseforge_studio.pipeline.list_available_calculators", return_value=[]),
+            patch.dict(sys.modules, _mock_mf_registry(ImportError("no mf"))),
+        ):
             _run_pipeline(cfg, job)
 
         assert "error" in states
@@ -154,24 +163,27 @@ class TestRunPipelineErrors:
         job = _make_job(states)
         cfg = self._base_cfg(str(tmp_path))
 
-        with patch("phaseforge_studio.pipeline.list_available_calculators", return_value=[]), \
-             patch.dict(sys.modules, _mock_mf_registry(RuntimeError("calc failed"))):
+        with (
+            patch("phaseforge_studio.pipeline.list_available_calculators", return_value=[]),
+            patch.dict(sys.modules, _mock_mf_registry(RuntimeError("calc failed"))),
+        ):
             _run_pipeline(cfg, job)
 
         assert "error" in states
 
     def test_cwd_restored_after_error(self, tmp_path: Path) -> None:
-        import os
-        original = os.getcwd()
+        original = str(Path.cwd())
         states: list[str] = []
         job = _make_job(states)
         cfg = self._base_cfg(str(tmp_path))
 
-        with patch("phaseforge_studio.pipeline.list_available_calculators", return_value=[]), \
-             patch.dict(sys.modules, _mock_mf_registry(ImportError("no mf"))):
+        with (
+            patch("phaseforge_studio.pipeline.list_available_calculators", return_value=[]),
+            patch.dict(sys.modules, _mock_mf_registry(ImportError("no mf"))),
+        ):
             _run_pipeline(cfg, job)
 
-        assert os.getcwd() == original
+        assert str(Path.cwd()) == original
 
     def test_job_name_sanitised_for_path(self, tmp_path: Path) -> None:
         # job_name with special chars should not cause path errors
@@ -180,8 +192,10 @@ class TestRunPipelineErrors:
         job.job_name = "Al/Ni test run!"
         cfg = self._base_cfg(str(tmp_path))
 
-        with patch("phaseforge_studio.pipeline.list_available_calculators", return_value=[]), \
-             patch.dict(sys.modules, _mock_mf_registry(ImportError("no mf"))):
+        with (
+            patch("phaseforge_studio.pipeline.list_available_calculators", return_value=[]),
+            patch.dict(sys.modules, _mock_mf_registry(ImportError("no mf"))),
+        ):
             _run_pipeline(cfg, job)
 
         assert "error" in states
@@ -193,8 +207,10 @@ class TestRunPipelineErrors:
         log_lines: list[str] = []
         job.push_log.side_effect = log_lines.append
 
-        with patch("phaseforge_studio.pipeline.list_available_calculators", return_value=[]), \
-             patch.dict(sys.modules, _mock_mf_registry(ImportError("no mf"))):
+        with (
+            patch("phaseforge_studio.pipeline.list_available_calculators", return_value=[]),
+            patch.dict(sys.modules, _mock_mf_registry(ImportError("no mf"))),
+        ):
             _run_pipeline(cfg, job)
 
         # At least one log line should mention the species
