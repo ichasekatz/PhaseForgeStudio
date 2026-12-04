@@ -1177,7 +1177,7 @@ select option { background: var(--bg3); }
         <th style="padding:5px 8px;border-bottom:1px solid var(--border);width:18px;"></th>
         <th style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);">Package</th>
         <th style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);">Status</th>
-        <th style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);">Path / pip spec</th>
+        <th style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);">Source <span style="font-weight:normal;color:var(--text2);font-size:10px;">(git URL, pip spec, or local path — edit to override)</span></th>
         <th style="padding:5px 8px;border-bottom:1px solid var(--border);"></th>
       </tr>
     </thead>
@@ -5667,8 +5667,9 @@ async function setupRefresh() {
           id="spec-input-${pkg.key}"
           type="text"
           value="${specVal}"
-          placeholder="${(pkg.pip_spec || "pip spec or local path").replace(/"/g, "&quot;")}"
-          style="font-family:var(--font);font-size:10px;width:240px;background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:2px 5px;color:var(--text);"
+          placeholder="${(pkg.pip_spec || "git URL, pip spec, or /local/path").replace(/"/g, "&quot;")}"
+          title="Edit to install from a different source: git URL, pip spec, or absolute path to your own clone"
+          style="font-family:var(--font);font-size:10px;width:260px;background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:2px 5px;color:var(--text);"
           onchange="setupSaveSpec('${pkg.key}', this.value)"
         />`;
         const installBtn = pkg.installable
