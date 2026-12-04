@@ -2594,6 +2594,7 @@ function applyConfigToForm() {
   pfSelectedLattices = new Set(Array.isArray(cfg.pf_lattices) ? cfg.pf_lattices : ["FCC_A1"]);
   renderPfLattices();
   buildPfCommand();
+  cfg.active_workspace = "home";
   _applyWorkspaceTabs("home");
   _applyWorkspaceView("home");
 }
