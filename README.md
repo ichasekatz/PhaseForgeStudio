@@ -19,7 +19,7 @@ Browser-based dashboard for computational materials science pipelines: [Material
 - **Phase Diagram Preview** — renders PNG outputs from TDB fitting inline
 - **BLADE Workspace** — switch to the full BLADE dashboard (SQS, TDB, Plots, Config tabs) in-browser via the workspace tab strip; runs as an embedded iframe served from the same process
 - **Auto Workdirs** — when no output path is set, all frameworks (MF, PFP, Benchmark, PAIPAI) auto-generate timestamped job dirs under `GUI/Files/<workspace>/job_<timestamp>/`; the generated path is written back to the UI field
-- **Dependency Manager** — per-framework status panel with auto-install / clone buttons for BLADE, MaterialsFramework, PhaseForge+; ATAT binary directory tracked via `atat_bin_dir` config key
+- **Dependency Manager** — per-framework status panel with install / clone buttons for BLADE, MaterialsFramework, PhaseForge+; ATAT binary directory tracked via `atat_bin_dir` config key
 - **ORCHID Integration** — experimental thermodynamic data lookup via HTTP fallback or local `orchid-mcp` server; binary phase diagram overlay, literature comparison
 - **Benchmark Suite** — multi-MLIP benchmark runner with energy MAE, force MAE, phase-classification F1, Pareto-front ranking, bootstrap confidence intervals, and per-composition / per-temperature breakdowns
 - **Pipeline Maker** — step-based pipeline builder (ORCHID search → PAIPAI relax → MF analysis → TDB fit → …) with live step state and cancel support
@@ -134,7 +134,7 @@ ssh -L 8080:localhost:8080 <hpc-host>
 - [`BLADE`](https://github.com/ichasekatz/BLADE) — SQS generation + MLIP relaxation pipeline that PhaseForge Studio fronts
 - `mcsqs` / `sqs2tdb` / `corrdump` from [ATAT](https://www.brown.edu/Departments/Engineering/Labs/avdw/atat/) — set `atat_bin_dir` in `config.json` to point at the binary directory (or put them on `$PATH`)
 
-The dependency manager (Setup tab) detects which frameworks are installed and can install or clone missing packages without leaving the browser.
+The dependency manager (Setup tab) detects which frameworks are installed and lets you install or clone missing packages without leaving the browser.
 
 ## Citation
 
