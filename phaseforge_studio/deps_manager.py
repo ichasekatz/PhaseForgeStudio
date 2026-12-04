@@ -42,13 +42,13 @@ _PY_PACKAGES: dict[str, dict[str, Any]] = {
     },
     "materialsframework": {
         "import_name": "materialsframework",
-        "pip_spec": "git+https://github.com/ichasekatz/MaterialsFramework",
-        "label": "MaterialsFramework (ichasekatz fork)",
+        "pip_spec": "git+https://github.com/dogusariturk/MaterialsFramework",
+        "label": "MaterialsFramework",
         "optional": True,
         "source_key": "materialsframework_src",
-        "git_url": "https://github.com/ichasekatz/MaterialsFramework",
+        "git_url": "https://github.com/dogusariturk/MaterialsFramework",
         "frameworks_name": "MaterialsFramework",
-        "src_subdir": "src",  # installable root is repo/src/
+        "src_subdir": "src",
     },
     "phaseforgeplus": {
         "import_name": "phaseforgeplus",
@@ -68,7 +68,6 @@ _PY_PACKAGES: dict[str, dict[str, Any]] = {
         "source_key": "blade_src",
         "git_url": "https://github.com/ichasekatz/BLADE",
         "frameworks_name": "BLADE",
-        "no_deps": True,
     },
     "ase": {
         "import_name": "ase",
