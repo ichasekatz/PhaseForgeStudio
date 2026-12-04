@@ -68,7 +68,7 @@ _PY_PACKAGES: dict[str, dict[str, Any]] = {
         "source_key": "blade_src",
         "git_url": "https://github.com/ichasekatz/BLADE",
         "frameworks_name": "BLADE",
-        "no_deps": True,  # GUI doesn't need torch/pymatgen — skip heavy deps
+        "no_deps": True,
     },
     "ase": {
         "import_name": "ase",
@@ -111,7 +111,7 @@ def _guess_src(key: str, cfg: dict[str, Any] | None = None) -> str | None:
 
     # 1. Explicit config override
     if src_key and cfg.get(src_key):
-        p = Path(cfg[src_key])
+        p = Path(cfg[src_key]).expanduser()
         if p.exists():
             return str(p)
 
@@ -320,7 +320,7 @@ def install_package(
     # -- explicit override from UI field --------------------------------------
     if override_spec:
         override_spec = override_spec.strip()
-        op = Path(override_spec)
+        op = Path(override_spec).expanduser()
         if op.exists() and op.is_dir():
             root = op if (op / "pyproject.toml").exists() or (op / "setup.py").exists() else op.parent
             cmd = [*_uv_or_pip(), *no_deps_flag, "-e", str(root)]
