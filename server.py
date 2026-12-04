@@ -1192,10 +1192,12 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         elif path.startswith("/pf_file/"):
             rel = unquote(path[len("/pf_file/") :])
-            workdir = Path(self.cfg.get("pf_workdir", "")).expanduser().resolve()
-            if not str(workdir) or workdir == Path().resolve():
-                self._json({"error": "pf_workdir not set"}, 400)
-                return
+            _pf_wdir_str = self.cfg.get("pf_workdir", "")
+            workdir = (
+                Path(_pf_wdir_str).expanduser().resolve()
+                if _pf_wdir_str
+                else _files_dir / "mf"
+            )
             target = (workdir / rel).resolve()
             if not str(target).startswith(str(workdir)):
                 self._json({"error": "forbidden"}, 403)
@@ -1330,7 +1332,10 @@ class StudioHandler(BaseHTTPRequestHandler):
             sro = bool(body.get("sro", False))
             checkrelax = bool(body.get("checkrelax", False))
             workdir_str = body.get("workdir", "") or self.cfg.get("pf_workdir", "")
-            workdir = Path(workdir_str).expanduser().resolve() if workdir_str else None
+            if not workdir_str:
+                workdir_str = str(_auto_workdir("mf"))
+            workdir = Path(workdir_str).expanduser().resolve()
+            workdir.mkdir(parents=True, exist_ok=True)
             if not elements or not lattices:
                 self._json({"error": "elements and lattices required"}, 400)
                 return
@@ -1348,7 +1353,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             try:
                 _pf.proc = subprocess.Popen(
                     cmd,
-                    cwd=str(workdir) if workdir and workdir.is_dir() else None,
+                    cwd=str(workdir),
                     stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
                     text=True,
@@ -1370,7 +1375,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 _pf.state = "done" if proc.returncode == 0 else "error"
 
             threading.Thread(target=_stream, args=(_pf.proc,), daemon=True).start()
-            self._json({"ok": True, "command": " ".join(cmd)})
+            self._json({"ok": True, "command": " ".join(cmd), "workdir": str(workdir)})
 
         elif path == "/api/pf_stop":
             if _pf.proc is not None and _pf.proc.poll() is None:
@@ -1380,10 +1385,11 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         elif path == "/api/pf_outputs":
             workdir_str = self.cfg.get("pf_workdir", "")
-            if not workdir_str:
-                self._json({"tdb": [], "png": []})
-                return
-            workdir = Path(workdir_str).expanduser().resolve()
+            workdir = (
+                Path(workdir_str).expanduser().resolve()
+                if workdir_str
+                else _files_dir / "mf"
+            )
             if not workdir.is_dir():
                 self._json({"tdb": [], "png": []})
                 return
@@ -1863,6 +1869,8 @@ T_step = {T_step}
             maxiter_raw = body.get("maxiter", self.cfg.get("pfp_maxiter"))
             maxiter = int(maxiter_raw) if maxiter_raw is not None else None
             output_path = body.get("output_path", self.cfg.get("pfp_output_path", ""))
+            if not output_path:
+                output_path = str(_auto_workdir("pfp") / "input_fitted.tdb")
             launch_pfp(
                 _pfp_job,
                 tdb_path=str(Path(tdb_path).expanduser()),
@@ -1875,7 +1883,7 @@ T_step = {T_step}
                 maxiter=maxiter,
                 output_path=str(Path(output_path).expanduser()) if output_path else "",
             )
-            self._json({"ok": True, "method": method, "n_points": len(points)})
+            self._json({"ok": True, "method": method, "n_points": len(points), "output_path": output_path})
 
         elif path == "/api/pfp_stop":
             cancel_pfp(_pfp_job)

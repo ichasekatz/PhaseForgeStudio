@@ -2467,6 +2467,10 @@ async function runPhaseForge() {
     const d = await r.json();
     if (d.error) { setPfState("error"); appendPfLog(`Error: ${d.error}`); return; }
     appendPfLog(`$ ${d.command}\n`);
+    if (d.workdir && !workdir) {
+      const el = document.getElementById("pf-workdir-input");
+      if (el) { el.value = d.workdir; savePfConfig(); }
+    }
     pollPfStatus();
   } catch(e) { setPfState("error"); appendPfLog(`Error: ${e}`); }
 }
@@ -5387,6 +5391,10 @@ async function pfpRun() {
   if (!r) return;
   const d = await r.json().catch(() => ({}));
   if (d.error) { alert(d.error); return; }
+  if (d.output_path && !output) {
+    const el = document.getElementById("pfp-output-path");
+    if (el) el.value = d.output_path;
+  }
   document.getElementById("pfp-run-btn").disabled = true;
   document.getElementById("pfp-stop-btn").disabled = false;
   pfpPollStatus();
