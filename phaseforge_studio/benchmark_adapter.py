@@ -36,6 +36,19 @@ from typing import Any
 from phaseforge_studio.benchmark_metrics import compute_metrics
 from phaseforge_studio.plotting import _phase_diagram_from_tdb
 
+# Default model checkpoint per MLIP — sqscal requires -model and has no default.
+_MLIP_DEFAULT_MODEL: dict[str, str] = {
+    "grace": "GRACE-2L",
+    "mace": "mace-mp",
+    "orb": "orb-v2",
+    "uma": "uma-oc20",
+    "megnet": "megnet",
+    "chgnet": "chgnet",
+    "sevennet": "sevennet-0",
+    "m3gnet": "m3gnet",
+    "mattersim": "mattersim-v1.0.0-5M",
+}
+
 # ---------------------------------------------------------------------------
 # Data structures
 # ---------------------------------------------------------------------------
@@ -276,6 +289,7 @@ def _run_mlip_job(
     assert run.run_dir is not None
     mlip_dir = run.run_dir / "mlips" / _safe_name(job.mlip)
 
+    model = _MLIP_DEFAULT_MODEL.get(job.mlip, job.mlip)
     cmd = [
         "sqscal",
         "-e",
@@ -286,6 +300,8 @@ def _run_mlip_job(
         str(config.level),
         "-mlip",
         job.mlip,
+        "-model",
+        model,
     ]
     if config.mode == "fixed":
         # Mode A: request static (no-relax) evaluation when upstream supports it.
