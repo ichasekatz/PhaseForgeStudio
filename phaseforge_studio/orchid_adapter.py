@@ -221,11 +221,7 @@ def orchid_search_systems(
         idx_data = _fetch_json(f"{_ORCHID_BASE}/literature/index.json")
         if isinstance(idx_data, dict):
             systems = idx_data.get("systems", {})
-            matches = [
-                {"system": k, **v}
-                for k, v in systems.items()
-                if el_up.issubset(set(k.split("-")))
-            ]
+            matches = [{"system": k, **v} for k, v in systems.items() if el_up.issubset(set(k.split("-")))]
             return matches[:limit]
     except RuntimeError:
         pass

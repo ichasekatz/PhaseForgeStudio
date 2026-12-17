@@ -70,21 +70,20 @@ STEP_TYPES: dict[str, dict[str, Any]] = {
         },
     },
     "pfp_fit": {
-        "label": "PhaseForgePlus: ESPEI Fit",
-        "description": "Bayesian TDB fitting using computed + experimental data",
+        "label": "PhaseForgePlus: TDB Fit",
+        "description": "Optimise TDB parameters against ZPF phase-boundary data",
         "framework": "phaseforgeplus",
         "default_config": {
             "computed_tdb": "",
-            "exp_data_dir": "",
-            "method": "mcmc",
-            "mcmc_steps": 1000,
-            "chains": 4,
+            "zpf_dir": "",
+            "method": "CG",
+            "pressure": 101325.0,
+            "temperature": 298.15,
             "output_dir": "",
         },
-        "outputs": ["output_tdb", "trace_path"],
+        "outputs": ["output_tdb"],
         "auto_wire": {
             "computed_tdb": "tdb_path",  # from mf_sqs or blade_pipeline
-            "exp_data_dir": "data_paths",  # from orchid_search
         },
     },
     "blade_pipeline": {
@@ -294,14 +293,56 @@ def _run_orchid_step(cfg: dict[str, Any], state: StepState, cancel: threading.Ev
 
 
 def _run_pfp_step(cfg: dict[str, Any], state: StepState, cancel: threading.Event) -> dict[str, Any]:
-    from phaseforge_studio.pfp_adapter import check_pfp_installed
+    import time as _time
+
+    from phaseforge_studio.pfp_adapter import PfpJob, check_pfp_installed, launch_pfp
 
     if not check_pfp_installed():
         raise RuntimeError("PhaseForgePlus not installed")
 
-    state.push_log("[pfp] PhaseForgePlus ESPEI fit starting…")
-    state.push_log(f"[pfp] Method: {cfg.get('method', 'mcmc')}, steps: {cfg.get('mcmc_steps', 1000)}")
-    return {"output_tdb": "", "trace_path": ""}
+    tdb_path = cfg.get("computed_tdb", "") or cfg.get("tdb_path", "")
+    if not tdb_path:
+        raise RuntimeError("No TDB file — wire an mf_sqs or blade_pipeline step first")
+
+    zpf_dir = cfg.get("zpf_dir", "") or cfg.get("exp_data_dir", "")
+    method = cfg.get("method", "CG")
+    pressure = float(cfg.get("pressure", 101325.0))
+    temperature = float(cfg.get("temperature", 298.15))
+    output_dir = cfg.get("output_dir", "")
+
+    state.push_log(f"[pfp] TDB: {tdb_path}")
+    state.push_log(f"[pfp] ZPF dir: {zpf_dir or '(none)'}")
+    state.push_log(f"[pfp] Method: {method}")
+
+    job = PfpJob()
+    launch_pfp(
+        job=job,
+        tdb_path=tdb_path,
+        zpf_dir=zpf_dir,
+        points=[],
+        pressure=pressure,
+        temperature=temperature,
+        method=method,
+        output_path=str(Path(output_dir) / "fitted.tdb") if output_dir else "",
+    )
+
+    while job.state == "running":
+        if cancel.is_set():
+            from phaseforge_studio.pfp_adapter import cancel_pfp
+
+            cancel_pfp(job)
+            raise RuntimeError("canceled")
+        _time.sleep(1)
+
+    for line in job.log:
+        state.push_log(line)
+
+    if job.state == "error":
+        raise RuntimeError(job.error or "PFP failed")
+
+    output_tdb = (job.result or {}).get("output_path", "")
+    state.push_log(f"[pfp] Output TDB: {output_tdb}")
+    return {"output_tdb": output_tdb}
 
 
 def _run_blade_step(cfg: dict[str, Any], state: StepState, cancel: threading.Event) -> dict[str, Any]:

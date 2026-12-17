@@ -538,69 +538,81 @@ class StudioHandler(BaseHTTPRequestHandler):
             jobs = []
             # MF pipeline job
             if _job.job_id:
-                jobs.append({
-                    "id": _job.job_id,
-                    "type": "mf_pipeline",
-                    "label": _job.job_name or "MF Pipeline",
-                    "state": _job.state,
-                    "cancel_url": "/api/stop",
-                    "cancel_method": "POST",
-                })
+                jobs.append(
+                    {
+                        "id": _job.job_id,
+                        "type": "mf_pipeline",
+                        "label": _job.job_name or "MF Pipeline",
+                        "state": _job.state,
+                        "cancel_url": "/api/stop",
+                        "cancel_method": "POST",
+                    }
+                )
             # pf_run (sqscal)
             if _pf.state in ("running",):
-                jobs.append({
-                    "id": "pf_run",
-                    "type": "pf_run",
-                    "label": "PhaseForge Run",
-                    "state": _pf.state,
-                    "cancel_url": "/api/pf_stop",
-                    "cancel_method": "POST",
-                })
+                jobs.append(
+                    {
+                        "id": "pf_run",
+                        "type": "pf_run",
+                        "label": "PhaseForge Run",
+                        "state": _pf.state,
+                        "cancel_url": "/api/pf_stop",
+                        "cancel_method": "POST",
+                    }
+                )
             # pfp_run
             pfp = pfp_status(_pfp_job)
             if pfp.get("state") == "running":
-                jobs.append({
-                    "id": "pfp_run",
-                    "type": "pfp_run",
-                    "label": "PhaseForgePlus Fit",
-                    "state": "running",
-                    "cancel_url": "/api/pfp_stop",
-                    "cancel_method": "POST",
-                })
+                jobs.append(
+                    {
+                        "id": "pfp_run",
+                        "type": "pfp_run",
+                        "label": "PhaseForgePlus Fit",
+                        "state": "running",
+                        "cancel_url": "/api/pfp_stop",
+                        "cancel_method": "POST",
+                    }
+                )
             # pipeline maker
             pl = get_pipeline_status()
             if pl.get("state") in ("running",):
-                jobs.append({
-                    "id": pl.get("run_id", "pipeline"),
-                    "type": "pipeline",
-                    "label": "Pipeline",
-                    "state": pl.get("state"),
-                    "cancel_url": "/api/pipeline/cancel",
-                    "cancel_method": "POST",
-                })
+                jobs.append(
+                    {
+                        "id": pl.get("run_id", "pipeline"),
+                        "type": "pipeline",
+                        "label": "Pipeline",
+                        "state": pl.get("state"),
+                        "cancel_url": "/api/pipeline/cancel",
+                        "cancel_method": "POST",
+                    }
+                )
             # benchmarks
             for bm in list_benchmarks():
                 if bm.get("status") in ("running", "pending"):
-                    jobs.append({
-                        "id": bm["benchmark_id"],
-                        "type": "benchmark",
-                        "label": f"Benchmark {bm.get('system', '')} [{bm['benchmark_id']}]",
-                        "state": bm["status"],
-                        "cancel_url": f"/api/benchmark/cancel/{bm['benchmark_id']}",
-                        "cancel_method": "POST",
-                    })
+                    jobs.append(
+                        {
+                            "id": bm["benchmark_id"],
+                            "type": "benchmark",
+                            "label": f"Benchmark {bm.get('system', '')} [{bm['benchmark_id']}]",
+                            "state": bm["status"],
+                            "cancel_url": f"/api/benchmark/cancel/{bm['benchmark_id']}",
+                            "cancel_method": "POST",
+                        }
+                    )
             # install jobs
             with _install_lock:
                 for jid, info in _install_jobs.items():
                     if info.get("status") == "running":
                         pkg_key = next((k for k, v in _startup_jobs.items() if v.get("job_id") == jid), jid)
-                        jobs.append({
-                            "id": jid,
-                            "type": "install",
-                            "label": f"Installing {pkg_key}",
-                            "state": "running",
-                            "cancel_url": None,
-                        })
+                        jobs.append(
+                            {
+                                "id": jid,
+                                "type": "install",
+                                "label": f"Installing {pkg_key}",
+                                "state": "running",
+                                "cancel_url": None,
+                            }
+                        )
             self._json({"jobs": jobs})
 
         # ── ORCHID GET endpoints (query-string based) ────────────────────────
