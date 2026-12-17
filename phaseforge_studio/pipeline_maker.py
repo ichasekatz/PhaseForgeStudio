@@ -46,8 +46,6 @@ STEP_TYPES: dict[str, dict[str, Any]] = {
             "T_min": 298,
             "T_max": 6000,
             "T_step": 10,
-            "path1": "",
-            "path2": "",
         },
         "outputs": ["tdb_path", "system", "elements"],
         "auto_wire": {
@@ -251,10 +249,19 @@ def _run_mf_step(cfg: dict[str, Any], state: StepState, cancel: threading.Event)
     if not elements:
         raise RuntimeError("elements required for MF step")
 
+    path2 = str(Path(cfg.get("path2", "")).expanduser()) if cfg.get("path2") else ""
+    if not path2:
+        raise RuntimeError("path2 (sqsdb base dir) must be set in config.json")
+
     path1 = cfg.get("path1", "")
-    path2 = cfg.get("path2", "")
-    if not path1 or not path2:
-        raise RuntimeError("path1 and path2 must be set in config.json for MF step")
+    if not path1:
+        # Auto-generate a timestamped working dir next to this server.
+        import time as _t
+
+        server_dir = Path(__file__).parent.parent
+        path1 = str(server_dir / "Files" / "pipeline" / f"mf_{int(_t.time())}")
+        state.push_log(f"[mf] path1 not set — auto-generated: {path1}")
+    path1 = str(Path(path1).expanduser())
 
     lattices: list[str] = cfg.get("lattices") or ["FCC_A1", "BCC_A2"]
     device: str = cfg.get("device", "cpu")
