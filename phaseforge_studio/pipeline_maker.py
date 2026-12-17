@@ -46,6 +46,8 @@ STEP_TYPES: dict[str, dict[str, Any]] = {
             "T_min": 298,
             "T_max": 6000,
             "T_step": 10,
+            "path1": "",
+            "path2": "",
         },
         "outputs": ["tdb_path", "system", "elements"],
         "auto_wire": {
@@ -517,8 +519,13 @@ def start_pipeline(steps: list[dict[str, Any]], global_cfg: dict[str, Any] | Non
             stype = s.get("step_type", "")
             label = s.get("label") or STEP_TYPES.get(stype, {}).get("label", stype)
             step_states.append(StepState(step_id=step_id, step_type=stype, label=label))
-            # Merge global_cfg as base so path1/path2/device are always available.
-            context[f"_cfg_{step_id}"] = {**base, **s.get("config", {})}
+            # Merge: global_cfg is base; step config overrides, but empty strings
+            # fall back to global so path1/path2 from config.json always flow through.
+            merged = {**base}
+            for k, v in s.get("config", {}).items():
+                if v != "" or k not in base:
+                    merged[k] = v
+            context[f"_cfg_{step_id}"] = merged
 
         run = PipelineRun(run_id=run_id, steps=step_states, context=context)
         _active_run = run
