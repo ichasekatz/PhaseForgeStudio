@@ -206,21 +206,27 @@ def orchid_search_systems(
             return _mcp_call("search_systems", elements=elements, exact=exact, limit=limit)
         except Exception:
             pass
-    # HTTP fallback: try canonical system name e.g. "Al-Fe"
+    # HTTP fallback: ORCHID uses uppercase element symbols (e.g. "FE-NI")
+    el_up = {e.upper() for e in elements}
     if len(elements) == 2:
-        sys_id = "-".join(sorted(e.capitalize() for e in elements))
+        sys_id = "-".join(sorted(el_up))
         try:
             data = _fetch_json(f"{_ORCHID_BASE}/literature/systems/{sys_id}.json")
             if data:
-                return [{"system": sys_id, "data": data}]
+                return [{"system": sys_id, "data": data, "n": len(data.get("contexts", []))}]
         except RuntimeError:
             pass
-    # Try index endpoint if it exists
+    # Fall back to index — keys are uppercase sorted e.g. "FE-NI"
     try:
-        idx = _fetch_json(f"{_ORCHID_BASE}/literature/index.json")
-        if isinstance(idx, list):
-            el_set = {e.capitalize() for e in elements}
-            return [s for s in idx if any(e in s.get("elements", []) for e in el_set)][:limit]
+        idx_data = _fetch_json(f"{_ORCHID_BASE}/literature/index.json")
+        if isinstance(idx_data, dict):
+            systems = idx_data.get("systems", {})
+            matches = [
+                {"system": k, **v}
+                for k, v in systems.items()
+                if el_up.issubset(set(k.split("-")))
+            ]
+            return matches[:limit]
     except RuntimeError:
         pass
     return []
