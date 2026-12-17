@@ -240,7 +240,7 @@ def _run_paipai_step(cfg: dict[str, Any], state: StepState, cancel: threading.Ev
 
 def _run_mf_step(cfg: dict[str, Any], state: StepState, cancel: threading.Event) -> dict[str, Any]:
     try:
-        from materialsframework.tools.sqs2tdb import Sqs2tdb  # noqa: F401
+        from materialsframework.tools.sqs2tdb import Sqs2tdb
     except ImportError as exc:
         raise RuntimeError(f"MaterialsFramework not installed: {exc}") from exc
 
@@ -248,13 +248,57 @@ def _run_mf_step(cfg: dict[str, Any], state: StepState, cancel: threading.Event)
     if not elements:
         raise RuntimeError("elements required for MF step")
 
+    path1 = cfg.get("path1", "")
+    path2 = cfg.get("path2", "")
+    if not path1 or not path2:
+        raise RuntimeError("path1 and path2 must be set in config.json for MF step")
+
+    lattices: list[str] = cfg.get("lattices") or ["FCC_A1", "BCC_A2"]
+    device: str = cfg.get("device", "cpu")
+    model: str = cfg.get("model", "GRACE-2L-OMAT")
+    fmax: float = float(cfg.get("fmax", 0.05))
+    t_min: float = float(cfg.get("T_min", 298))
+    t_max: float = float(cfg.get("T_max", 6000))
+    t_step: float = float(cfg.get("T_step", 10))
+
     state.push_log(f"[mf] Elements: {elements}")
+    state.push_log(f"[mf] Lattices: {lattices}")
     state.push_log("[mf] MaterialsFramework SQS pipeline starting…")
     state.push_log("[mf] (This step runs the full Sqs2tdb pipeline — may take minutes)")
 
     system = "-".join(sorted(elements))
     state.push_log(f"[mf] System: {system}")
-    return {"system": system, "elements": elements, "tdb_path": ""}
+
+    tdb_params = {
+        "device": device,
+        "model": model,
+        "fmax": fmax,
+        "T_min": t_min,
+        "T_max": t_max,
+        "T_step": t_step,
+    }
+    runner = Sqs2tdb(
+        elements=elements,
+        lattices=lattices,
+        path1=path1,
+        path2=path2,
+        tdb_params=tdb_params,
+    )
+    runner.fit()
+
+    # Find the generated TDB
+    from pathlib import Path as _Path
+
+    tdb_path = ""
+    p1 = _Path(path1)
+    tdbs = sorted(p1.rglob("*.tdb"), key=lambda f: f.stat().st_mtime, reverse=True)
+    if tdbs:
+        tdb_path = str(tdbs[0])
+        state.push_log(f"[mf] TDB: {tdb_path}")
+    else:
+        state.push_log("[mf] WARNING: no TDB file found after fit")
+
+    return {"system": system, "elements": elements, "tdb_path": tdb_path}
 
 
 def _run_orchid_step(cfg: dict[str, Any], state: StepState, cancel: threading.Event) -> dict[str, Any]:
@@ -427,19 +471,21 @@ def _execute_pipeline(run: PipelineRun) -> None:
     run.status = "done" if not run._cancel.is_set() else "cancelled"
 
 
-def start_pipeline(steps: list[dict[str, Any]]) -> str:
+def start_pipeline(steps: list[dict[str, Any]], global_cfg: dict[str, Any] | None = None) -> str:
     """Start a new pipeline run. steps: [{step_type, config, label?}]. Returns run_id."""
     global _active_run  # noqa: PLW0603
     with _run_lock:
         run_id = str(uuid.uuid4())[:8]
         step_states: list[StepState] = []
         context: dict[str, Any] = {}
+        base = global_cfg or {}
         for i, s in enumerate(steps):
             step_id = f"step_{i}"
             stype = s.get("step_type", "")
             label = s.get("label") or STEP_TYPES.get(stype, {}).get("label", stype)
             step_states.append(StepState(step_id=step_id, step_type=stype, label=label))
-            context[f"_cfg_{step_id}"] = s.get("config", {})
+            # Merge global_cfg as base so path1/path2/device are always available.
+            context[f"_cfg_{step_id}"] = {**base, **s.get("config", {})}
 
         run = PipelineRun(run_id=run_id, steps=step_states, context=context)
         _active_run = run

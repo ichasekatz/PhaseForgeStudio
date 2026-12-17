@@ -1561,7 +1561,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             if not steps:
                 self._json({"error": "steps required"}, 400)
                 return
-            run_id = start_pipeline(steps)
+            run_id = start_pipeline(steps, global_cfg=dict(self.cfg))
             self._json({"ok": True, "run_id": run_id})
         elif path == "/api/pipeline/cancel":
             self._json(cancel_pipeline())
