@@ -2154,6 +2154,63 @@ function renderPipelineStepsList() {
   });
 }
 
+// Field UI schema: keys that should render as dropdowns or multi-selects across all steps.
+const _FIELD_UI = {
+  device:      { type: "select",       options: ["cpu", "cuda", "mps"] },
+  model:       { type: "select",       options: ["GRACE-2L-OMAT", "GRACE-2L", "mace-mp", "mace-off", "orb-v2", "orb-v3", "uma-oc20", "uma-oc22", "megnet", "chgnet", "sevennet-0", "m3gnet", "mattersim-v1.0.0-5M"] },
+  calculator:  { type: "select",       options: ["grace", "mace", "orb", "uma", "megnet", "chgnet", "sevennet", "m3gnet", "mattersim"] },
+  method:      { type: "select",       options: ["CG", "L-BFGS-B", "Nelder-Mead", "SLSQP", "Powell", "BFGS"] },
+  lattices:    { type: "multiselect",  options: ["FCC_A1", "BCC_A2", "HCP_A3", "LIQUID", "BCT_A5", "FCC_L12", "BCC_B2", "SIGMA"] },
+  phases:      { type: "multiselect",  options: ["FCC_A1", "BCC_A2", "HCP_A3", "LIQUID", "BCT_A5", "FCC_L12", "BCC_B2", "SIGMA"] },
+  mode:        { type: "select",       options: ["relaxed", "fixed"] },
+  benchmark_mode: { type: "select",   options: ["phase_diagram", "energy", "stability", "complete"] },
+};
+
+function _buildFieldInput(stepIdx, k, v) {
+  const displayVal = Array.isArray(v) ? v.join(", ") : String(v ?? "");
+  const isWired = displayVal.startsWith("$");
+  const schema = _FIELD_UI[k];
+  const baseStyle = `font-family:var(--font);font-size:11px;color:var(--text);background:var(--bg);border-radius:3px;padding:3px 6px;`;
+
+  if (isWired) {
+    return `<input value="${displayVal}" data-step="${stepIdx}" data-key="${k}"
+      style="flex:1;${baseStyle}border:1px solid #2980b9;color:#5dade2;font-style:italic;"
+      title="Auto-wired from upstream step"
+      oninput="updatePipelineCfg(${stepIdx},'${k}',this.value)">`;
+  }
+
+  if (schema?.type === "select") {
+    const opts = schema.options.map(o =>
+      `<option value="${o}"${o === displayVal ? " selected" : ""}>${o}</option>`
+    ).join("");
+    return `<select data-step="${stepIdx}" data-key="${k}"
+      style="flex:1;${baseStyle}border:1px solid var(--border);"
+      onchange="updatePipelineCfg(${stepIdx},'${k}',this.value)">${opts}</select>`;
+  }
+
+  if (schema?.type === "multiselect") {
+    const current = Array.isArray(v) ? v : displayVal.split(",").map(x => x.trim()).filter(Boolean);
+    const checkboxes = schema.options.map(o => {
+      const checked = current.includes(o) ? "checked" : "";
+      return `<label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;white-space:nowrap;cursor:pointer;">
+        <input type="checkbox" value="${o}" ${checked} style="accent-color:var(--accent);"
+          onchange="updatePipelineMulti(${stepIdx},'${k}')"> ${o}</label>`;
+    }).join("");
+    return `<div id="ms-${stepIdx}-${k}" style="flex:1;display:flex;flex-wrap:wrap;gap:6px;padding:3px 6px;border:1px solid var(--border);border-radius:3px;background:var(--bg);">${checkboxes}</div>`;
+  }
+
+  return `<input value="${displayVal}" data-step="${stepIdx}" data-key="${k}"
+    style="flex:1;${baseStyle}border:1px solid var(--border);"
+    oninput="updatePipelineCfg(${stepIdx},'${k}',this.value)">`;
+}
+
+function updatePipelineMulti(stepIdx, key) {
+  const container = document.getElementById(`ms-${stepIdx}-${key}`);
+  if (!container) return;
+  const checked = [...container.querySelectorAll("input[type=checkbox]:checked")].map(cb => cb.value);
+  _pipelineSteps[stepIdx].config[key] = checked;
+}
+
 function renderPipelineConfigs() {
   const container = document.getElementById("pipeline-step-configs");
   if (!container) return;
@@ -2170,19 +2227,14 @@ function renderPipelineConfigs() {
     hdr.innerHTML = `<span style="color:var(--text2);">${i + 1}.</span> ${s.label}`;
     const body = document.createElement("div");
     body.style.cssText = "padding:10px 12px;display:flex;flex-direction:column;gap:6px;";
+    const displayVal = (k, v) => Array.isArray(v) ? v.join(", ") : String(v ?? "");
     Object.entries(s.config).forEach(([k, v]) => {
-      const displayVal = Array.isArray(v) ? v.join(", ") : v;
-      const isWired = typeof displayVal === "string" && displayVal.startsWith("$");
+      const dv = displayVal(k, v);
+      const isWired = dv.startsWith("$");
       const row = document.createElement("div");
       row.style.cssText = "display:flex;align-items:center;gap:8px;font-size:11px;";
-      const inputStyle = isWired
-        ? "flex:1;padding:3px 6px;background:var(--bg);border:1px solid #2980b9;border-radius:3px;font-size:11px;color:#5dade2;font-style:italic;"
-        : "flex:1;padding:3px 6px;background:var(--bg);border:1px solid var(--border);border-radius:3px;font-size:11px;color:var(--text);";
-      const title = isWired ? ` title="Auto-wired from upstream step"` : "";
-      row.innerHTML = `<label style="width:120px;min-width:80px;color:var(--text2);">${k}${isWired ? ' <span style="color:#5dade2;font-size:9px;">⟳</span>' : ""}</label>
-        <input value="${displayVal}" data-step="${i}" data-key="${k}"
-          style="${inputStyle}"${title}
-          oninput="updatePipelineCfg(${i},'${k}',this.value)">`;
+      const label = `<label style="width:130px;min-width:90px;color:var(--text2);flex-shrink:0;">${k}${isWired ? ' <span style="color:#5dade2;font-size:9px;">⟳</span>' : ""}</label>`;
+      row.innerHTML = label + _buildFieldInput(i, k, v);
       body.appendChild(row);
     });
     card.appendChild(hdr);
