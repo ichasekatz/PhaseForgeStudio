@@ -64,7 +64,7 @@ STEP_TYPES: dict[str, dict[str, Any]] = {
             "server_port": 3000,
             "server_timeout": 30,
         },
-        "outputs": ["data_paths", "system"],
+        "outputs": ["data_paths", "zpf_dir", "system"],
         "auto_wire": {
             "system": "system",  # from mf_sqs.system or blade_pipeline.system
         },
@@ -84,6 +84,7 @@ STEP_TYPES: dict[str, dict[str, Any]] = {
         "outputs": ["output_tdb"],
         "auto_wire": {
             "computed_tdb": "tdb_path",  # from mf_sqs or blade_pipeline
+            "zpf_dir": "zpf_dir",  # from orchid_search
         },
     },
     "blade_pipeline": {
@@ -303,8 +304,11 @@ def _run_mf_step(cfg: dict[str, Any], state: StepState, cancel: threading.Event)
 
 def _run_orchid_step(cfg: dict[str, Any], state: StepState, cancel: threading.Event) -> dict[str, Any]:
     from phaseforge_studio.orchid_adapter import (
+        _ORCHID_BASE,
+        _fetch_json,
         is_server_running,
         orchid_search_systems,
+        orchid_to_zpf,
         start_orchid_server,
     )
 
@@ -315,7 +319,7 @@ def _run_orchid_step(cfg: dict[str, Any], state: StepState, cancel: threading.Ev
     # Auto-start MCP server if configured and not already running.
     if cfg.get("auto_start_server", False):
         port = int(cfg.get("server_port", 3000))
-        cmd = str(cfg.get("server_cmd", "orchid-server"))
+        cmd = str(cfg.get("server_cmd", "orchid-mcp"))
         timeout = int(cfg.get("server_timeout", 30))
         if is_server_running(port):
             state.push_log(f"[orchid] MCP server already running on port {port}")
@@ -329,11 +333,40 @@ def _run_orchid_step(cfg: dict[str, Any], state: StepState, cancel: threading.Ev
 
     # Parse system string "Al-Fe-Ni" → ["Al", "Fe", "Ni"] for the search call.
     elements = [e.strip() for e in system.split("-") if e.strip()]
+    sys_up = "-".join(sorted(e.upper() for e in elements))
 
-    state.push_log(f"[orchid] Searching: {system}")
+    state.push_log(f"[orchid] Searching: {sys_up}")
     results = orchid_search_systems(elements, limit=int(cfg.get("limit", 20)))
     state.push_log(f"[orchid] Found {len(results)} results")
-    return {"system": system, "data_paths": [], "results": results}
+
+    # Fetch full record set for ZPF conversion.
+    state.push_log(f"[orchid] Fetching literature records for {sys_up}…")
+    records: list[dict[str, Any]] = []
+    try:
+        data = _fetch_json(f"{_ORCHID_BASE}/literature/systems/{sys_up}.json")
+        if isinstance(data, dict):
+            records = data.get("records", [])
+        state.push_log(f"[orchid] {len(records)} total records")
+    except RuntimeError as exc:
+        state.push_log(f"[orchid] WARNING: could not fetch records: {exc}")
+
+    # Determine ZPF output directory.
+    path1 = cfg.get("path1", "")
+    if path1:
+        zpf_dir = str(Path(path1) / "Files" / "ZPF" / sys_up)
+    else:
+        import tempfile
+
+        zpf_dir = str(Path(tempfile.gettempdir()) / "orchid_zpf" / sys_up)
+
+    state.push_log(f"[orchid] Converting records to ESPEI ZPF → {zpf_dir}")
+    written = orchid_to_zpf(records=records, elements=elements, output_dir=zpf_dir)
+    state.push_log(f"[orchid] Wrote {len(written)} ZPF dataset(s): {[Path(p).name for p in written]}")
+
+    if not written:
+        state.push_log("[orchid] WARNING: no ZPF datasets — no invariant_reaction or phase_transition records with full data")
+
+    return {"system": system, "zpf_dir": zpf_dir, "data_paths": written, "results": results}
 
 
 def _run_pfp_step(cfg: dict[str, Any], state: StepState, cancel: threading.Event) -> dict[str, Any]:

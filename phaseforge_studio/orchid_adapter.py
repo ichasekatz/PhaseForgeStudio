@@ -363,3 +363,82 @@ def compare_to_dft(system: str) -> dict[str, Any]:
         "system": system,
         "hint": orchid_install_hint(),
     }
+
+
+# ---------------------------------------------------------------------------
+# ORCHID → ESPEI ZPF converter
+# ---------------------------------------------------------------------------
+
+_ZPF_OBS_TYPES = {"invariant_reaction", "phase_transition"}
+
+
+def orchid_to_zpf(
+    records: list[dict[str, Any]],
+    elements: list[str],
+    output_dir: str | Path,
+) -> list[str]:
+    """Convert ORCHID literature records to ESPEI ZPF JSON dataset files.
+
+    Handles ``invariant_reaction`` and ``phase_transition`` records that have
+    ``temperature_K``, ``phases[].model_phase``, and ``phase_compositions``.
+    Groups records by co-existing phase set; writes one JSON file per group.
+
+    Returns list of paths written.
+    """
+    import json as _json
+
+    out = Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+
+    # Independent components: sort ascending, first is dependent (dropped).
+    all_el = sorted(e.upper() for e in elements)
+    components = all_el + ["VA"]
+    indep = all_el[1:]  # e.g. ["NI"] for FE-NI
+
+    # Collect: phase_set → [(T, [{phase, comps_dict}])]
+    groups: dict[frozenset[str], list[tuple[float, list[dict[str, Any]]]]] = {}
+
+    for rec in records:
+        if rec.get("observation_type") not in _ZPF_OBS_TYPES:
+            continue
+        if not rec.get("flags", {}).get("extraction_accepted", False):
+            continue
+        t_k = rec.get("temperature_K")
+        if t_k is None:
+            continue
+        phase_map = {p["label"]: p.get("model_phase") for p in rec.get("phases", [])}
+        if not all(phase_map.values()):
+            continue
+        entries = []
+        for pc in rec.get("phase_compositions", []):
+            model_phase = phase_map.get(pc.get("phase"))
+            if not model_phase:
+                continue
+            entries.append({"phase": model_phase, "comp": pc.get("composition", {})})
+        if len(entries) < 2:
+            continue
+        key: frozenset[str] = frozenset(e["phase"] for e in entries)
+        groups.setdefault(key, []).append((t_k, entries))
+
+    written: list[str] = []
+    for phase_set, points in groups.items():
+        phases = sorted(phase_set)
+        t_list = [pt[0] for pt in points]
+        # values[T_idx] = [ [phase, comps, fracs], ... ]
+        values = []
+        for _t, entries in points:
+            zpf_line = [[e["phase"], indep, [e["comp"].get(c, 0.0) for c in indep]] for e in entries]
+            values.append([zpf_line])
+        dataset = {
+            "components": components,
+            "phases": phases,
+            "conditions": {"P": 101325, "T": t_list},
+            "output": "ZPF",
+            "values": values,
+        }
+        fname = "_".join(phases) + ".json"
+        fpath = out / fname
+        fpath.write_text(_json.dumps(dataset, indent=2))
+        written.append(str(fpath))
+
+    return written
