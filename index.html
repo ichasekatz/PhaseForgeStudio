@@ -6968,6 +6968,78 @@ async function bmSendToPfp(mlip) {
   switchWorkspace("pfp");
 }
 
+
+// ── Global Jobs Panel ───────────────────────────────────────────────────────
+
+let _jobsPanelOpen = false;
+let _jobsPollTimer = null;
+
+function toggleJobsPanel() {
+  _jobsPanelOpen = !_jobsPanelOpen;
+  document.getElementById("jobs-panel").style.display = _jobsPanelOpen ? "block" : "none";
+  if (_jobsPanelOpen) refreshJobsPanel();
+}
+
+async function refreshJobsPanel() {
+  const list = document.getElementById("jobs-panel-list");
+  if (!list) return;
+  try {
+    const r = await fetch("/api/jobs/all");
+    const d = await r.json();
+    const jobs = d.jobs || [];
+    const btn = document.getElementById("jobs-fab");
+    const active = jobs.filter(j => j.state === "running" || j.state === "pending");
+    if (btn) {
+      btn.textContent = active.length ? `⚙ Jobs (${active.length})` : "⚙ Jobs";
+      btn.style.background = active.length ? "var(--accent)" : "var(--bg2)";
+      btn.style.color = active.length ? "#fff" : "var(--text)";
+    }
+    if (!_jobsPanelOpen) return;
+    if (!jobs.length) {
+      list.innerHTML = '<div style="color:var(--text2);padding:8px 0;font-size:12px;">No active jobs.</div>';
+      return;
+    }
+    list.innerHTML = jobs.map(j => `
+      <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+        <span style="flex:1;font-size:12px;">
+          <span style="color:${j.state==='running'?'var(--accent)':j.state==='error'?'var(--red)':'var(--text2)'};">●</span>
+          ${j.label}
+          <span style="color:var(--text2);font-size:10px;margin-left:4px;">${j.type}</span>
+        </span>
+        <span style="font-size:10px;color:var(--text2);min-width:50px;">${j.state}</span>
+        ${j.cancel_url && j.state === 'running' ? `<button class="btn" style="font-size:10px;padding:2px 7px;color:var(--red);" onclick="cancelJob('${j.cancel_url}','${j.cancel_method||'POST'}',this)">Cancel</button>` : '<span style="width:50px;"></span>'}
+      </div>`).join("");
+  } catch {}
+}
+
+async function cancelJob(url, method, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = "…"; }
+  try { await fetch(url, { method }); } catch {}
+  setTimeout(refreshJobsPanel, 400);
+}
+
+// Poll badge count every 5s
+setInterval(() => refreshJobsPanel(), 5000);
 </script>
+
+<!-- Global Jobs FAB + Panel -->
+<button id="jobs-fab" onclick="toggleJobsPanel()" style="
+  position:fixed;bottom:20px;right:20px;z-index:9999;
+  padding:7px 14px;border-radius:20px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--text);font-family:var(--font);font-size:12px;
+  cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.3);">⚙ Jobs</button>
+
+<div id="jobs-panel" style="
+  display:none;position:fixed;bottom:56px;right:20px;z-index:9998;
+  width:380px;max-height:400px;overflow-y:auto;
+  background:var(--bg);border:1px solid var(--border);border-radius:6px;
+  padding:12px 16px;box-shadow:0 4px 16px rgba(0,0,0,0.4);font-family:var(--font);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong style="font-size:13px;">Active Jobs</strong>
+    <button class="btn" style="font-size:10px;padding:2px 8px;" onclick="refreshJobsPanel()">Refresh</button>
+  </div>
+  <div id="jobs-panel-list"></div>
+</div>
+
 </body>
 </html>

@@ -49,6 +49,19 @@ def is_server_running(port: int = 3000) -> bool:
         return False
 
 
+def _resolve_cmd(cmd: str) -> str:
+    """Resolve a command name to its full path, checking the venv bin dir first."""
+    import shutil
+    import sys
+
+    venv_bin = Path(sys.executable).parent
+    candidate = venv_bin / cmd
+    if candidate.exists():
+        return str(candidate)
+    found = shutil.which(cmd)
+    return found or cmd
+
+
 def start_orchid_server(
     cmd: str = "orchid-mcp",
     port: int = 3000,
@@ -58,11 +71,12 @@ def start_orchid_server(
     global _orchid_proc  # noqa: PLW0603
     if is_server_running(port):
         return True
+    resolved = _resolve_cmd(cmd)
     if _orchid_proc and _orchid_proc.poll() is None:
         pass  # process alive but not yet serving — fall through to poll
     else:
         _orchid_proc = subprocess.Popen(
-            cmd.split(),
+            [resolved],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
