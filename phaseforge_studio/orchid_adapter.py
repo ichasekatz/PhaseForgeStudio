@@ -50,7 +50,7 @@ def is_server_running(port: int = 3000) -> bool:
 
 
 def start_orchid_server(
-    cmd: str = "orchid-server",
+    cmd: str = "orchid-mcp",
     port: int = 3000,
     timeout: int = 30,
 ) -> bool:

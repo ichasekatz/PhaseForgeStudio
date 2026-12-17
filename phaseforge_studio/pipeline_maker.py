@@ -60,7 +60,7 @@ STEP_TYPES: dict[str, dict[str, Any]] = {
             "system": "",
             "limit": 20,
             "auto_start_server": True,
-            "server_cmd": "orchid-server",
+            "server_cmd": "orchid-mcp",
             "server_port": 3000,
             "server_timeout": 30,
         },
