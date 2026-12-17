@@ -15,11 +15,64 @@ Upstream source: https://github.com/dogusariturk/PhaseForgePlus
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+# ---------------------------------------------------------------------------
+# TDB symbolizer — replace L() numeric values with VV symbols for ESPEI
+# ---------------------------------------------------------------------------
+
+_L_PARAM_RE = re.compile(
+    r"(PARAMETER\s+L\([^)]+\)\s+[\d.]+\s+)([+\-\d.eE]+)(\s*;\s*[\d.]+\s+N\s+\w+\s*!)",
+    re.MULTILINE,
+)
+
+
+def _eval_calphad_expr(expr: str) -> float | None:
+    """Evaluate a simple CALPHAD numeric expression like '+0-9911.0' or '+0'."""
+    s = expr.strip()
+    s = re.sub(r"^\+0(?=[+-]|$)", "", s)  # strip leading +0 ATAT prefix
+    if s in {"", "+"}:
+        return 0.0
+    if re.match(r"^[+-]?\d+\.?\d*([eE][+-]?\d+)?$", s):
+        return float(s)
+    return None
+
+
+def symbolize_tdb(input_path: str, output_path: str) -> int:
+    """Replace L() interaction parameter numeric values with VV symbols.
+
+    Writes a new TDB to *output_path* with FUNCTION VV#### declarations added
+    before the first PARAMETER block.  Returns the number of symbols added.
+    Only replaces simple constant expressions (skips T-dependent terms).
+    """
+    text = Path(input_path).read_text()
+    counter = 0
+    functions: list[str] = []
+
+    def _replace(m: re.Match) -> str:
+        nonlocal counter
+        val = _eval_calphad_expr(m.group(2))
+        if val is None:
+            return m.group(0)
+        counter += 1
+        name = f"VV{counter:04d}"
+        functions.append(f"FUNCTION {name} 298.0 {val}; 6000.0 N !")
+        return f"{m.group(1)}{name}{m.group(3)}"
+
+    new_text = _L_PARAM_RE.sub(_replace, text)
+
+    if functions:
+        func_block = "\n".join(functions) + "\n"
+        new_text = re.sub(r"(PARAMETER\s)", func_block + r"\1", new_text, count=1)
+
+    Path(output_path).write_text(new_text)
+    return counter
+
 
 # ---------------------------------------------------------------------------
 # Optional-dependency detection
@@ -232,6 +285,32 @@ def _run_pfp(
 
     initial = pfp.get_initial_values()
     n_params = len(initial)
+
+    # If the TDB has no VV symbols, auto-symbolize L() parameters and reload.
+    if n_params == 0:
+        sym_path = str(Path(tdb_path).with_suffix(".sym.tdb"))
+        n_added = symbolize_tdb(tdb_path, sym_path)
+        if n_added > 0:
+            job.log.append(f"[pfp] TDB has no VV symbols — auto-symbolized {n_added} L() params → {sym_path}")
+            try:
+                pfp = PhaseForgePlus(
+                    db=sym_path,
+                    zpf_path=zpf_dir,
+                    points=points,
+                    pressure=pressure,
+                    temperature=temperature,
+                )
+                initial = pfp.get_initial_values()
+                n_params = len(initial)
+            except Exception as exc:
+                job.state = "error"
+                job.error = f"Reload after symbolization failed: {exc}"
+                job.log.append(f"[pfp] ERROR: {exc}")
+                job.end_time = time.time()
+                return
+        else:
+            job.log.append("[pfp] WARNING: no L() interaction parameters found to symbolize")
+
     job.log.append(f"[pfp] Parameters to fit: {n_params}")
     job.log.append("[pfp] Starting optimisation …")
 
