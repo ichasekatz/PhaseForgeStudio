@@ -269,41 +269,72 @@ def _run_mf_step(cfg: dict[str, Any], state: StepState, cancel: threading.Event)
     fmax: float = float(cfg.get("fmax", 0.05))
     t_min: float = float(cfg.get("T_min", 298))
     t_max: float = float(cfg.get("T_max", 6000))
-    t_step: float = float(cfg.get("T_step", 10))
+    # Infer calculator name from model string (e.g. "GRACE-2L-OMAT" → "grace").
+    _model_to_calc = {
+        "grace": "grace",
+        "mace": "mace",
+        "orb": "orb",
+        "uma": "uma",
+        "megnet": "megnet",
+        "chgnet": "chgnet",
+        "sevennet": "sevennet",
+        "m3gnet": "m3gnet",
+        "mattersim": "mattersim",
+    }
+    calc_name = cfg.get("calculator", "")
+    if not calc_name:
+        calc_name = next(
+            (v for k, v in _model_to_calc.items() if k in model.lower()),
+            "grace",
+        )
 
     state.push_log(f"[mf] Elements: {elements}")
     state.push_log(f"[mf] Lattices: {lattices}")
+    state.push_log(f"[mf] Calculator: {calc_name} model={model} device={device}")
     state.push_log("[mf] MaterialsFramework SQS pipeline starting…")
     state.push_log("[mf] (This step runs the full Sqs2tdb pipeline — may take minutes)")
 
     system = "-".join(sorted(elements))
     state.push_log(f"[mf] System: {system}")
 
-    tdb_params = {
-        "device": device,
-        "model": model,
-        "fmax": fmax,
-        "T_min": t_min,
-        "T_max": t_max,
-        "T_step": t_step,
-    }
-    runner = Sqs2tdb(
-        elements=elements,
-        lattices=lattices,
-        path1=path1,
-        path2=path2,
-        tdb_params=tdb_params,
-    )
-    runner.fit()
+    # Build calculator instance.
+    from materialsframework.calculators.registry import get_calculator
 
-    # Find the generated TDB
-    from pathlib import Path as _Path
+    calc = get_calculator(calc_name, model=model, device=device)
 
+    # Sqs2tdb runs in CWD; chdir to path1 and set SQSDB env.
+    import os
+
+    Path(path1).mkdir(parents=True, exist_ok=True)
+    old_cwd = Path.cwd()
+    old_sqsdb = os.environ.get("SQSDB")
+    try:
+        os.chdir(path1)
+        os.environ["SQSDB"] = path2
+        runner = Sqs2tdb(fmax=fmax, calculator=calc)
+        runner.fit(
+            species=elements,
+            lattices=lattices,
+            t_min=t_min,
+            t_max=t_max,
+        )
+    finally:
+        os.chdir(old_cwd)
+        if old_sqsdb is None:
+            os.environ.pop("SQSDB", None)
+        else:
+            os.environ["SQSDB"] = old_sqsdb
+
+    # TDB written as "FE-NI.tdb" in path1.
     tdb_path = ""
-    p1 = _Path(path1)
-    tdbs = sorted(p1.rglob("*.tdb"), key=lambda f: f.stat().st_mtime, reverse=True)
-    if tdbs:
-        tdb_path = str(tdbs[0])
+    expected = Path(path1) / ("_".join(sorted(e.upper() for e in elements)) + ".tdb")
+    if expected.exists():
+        tdb_path = str(expected)
+    else:
+        tdbs = sorted(Path(path1).rglob("*.tdb"), key=lambda f: f.stat().st_mtime, reverse=True)
+        tdb_path = str(tdbs[0]) if tdbs else ""
+
+    if tdb_path:
         state.push_log(f"[mf] TDB: {tdb_path}")
     else:
         state.push_log("[mf] WARNING: no TDB file found after fit")
